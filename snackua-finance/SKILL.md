@@ -14,13 +14,14 @@ First check whether `~/snackua-site/snackua-finance/ledger.csv` exists on this c
 **On the user's Mac (Claude Code), when that file exists:**
 - Ledger: `~/snackua-site/snackua-finance/ledger.csv`. Always use this full path, whichever folder the chat was started in.
 - Screenshots folder: `~/snackua-site/snackua-finance/screenshots/`.
+- Totals script: `~/snackua-site/snackua-finance/totals.py`, so `<this skill's folder>` below is `~/snackua-site/snackua-finance`. This holds whether this file was loaded as the skill or as the `/snackua-finance` command.
 
 **In a Claude chat (claude.ai or the Chat tab of the Claude app), when it doesn't exist:** the chat can't reach the Mac's files.
 - The user attaches their current `ledger.csv` together with the screenshots. If it isn't attached, ask for it before writing anything. If the user says they don't have one yet, start a new ledger with the header line under "Ledger template".
 - Copy the attached ledger into your working folder and do every step below on that copy.
 - At the end, give the updated `ledger.csv` back to the user as a downloadable file. Tell them to save it over `snackua-finance/ledger.csv` on their Mac, in the snackua-site folder in their home folder, so the next chat and Claude Code start from the latest version.
 
-**The totals script** (`totals.py`) is in the same folder as this SKILL.md. Always pass it the ledger path:
+**The totals script** (`totals.py`) is in the same folder as this SKILL.md (on the Mac, `~/snackua-site/snackua-finance`). Always pass it the ledger path:
 ```bash
 python3 <this skill's folder>/totals.py --update-ledger <ledger path>
 python3 <this skill's folder>/totals.py <period> <ledger path>
