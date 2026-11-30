@@ -1,17 +1,32 @@
 ---
 name: snackua-finance
-description: Record Snackua's daily bank and UPI transactions from payment screenshots into the finance ledger (~/snackua-site/snackua-finance/ledger.csv). Use when the user shares or points to payment screenshots (GPay, PhonePe, Paytm, a bank app, SMS alerts) and wants them logged, asks to record a debit or credit, or asks for entries, totals or the running total for a day, month or account.
+description: Record Snackua's daily bank and UPI transactions from payment screenshots into the Snackua finance ledger (ledger.csv). Use when the user shares or points to payment screenshots (GPay, PhonePe, Paytm, a bank app, SMS alerts) and wants them logged, asks to record a debit or credit, or asks for entries, totals or the running total for a day, month or account.
 ---
 
 # Snackua Finance Ledger
 
 Reads payment screenshots and records each transaction as one row in the ledger.
 
-**Where things are.** Always use these full paths, whichever folder the chat was started in:
-- Ledger: `~/snackua-site/snackua-finance/ledger.csv`
-- Screenshots folder: `~/snackua-site/snackua-finance/screenshots/`
+## Where things are
 
-This skill file lives in `~/snackua-site/snackua-finance/`, and `~/.claude/skills/snackua-finance` is a link to that folder so the skill works in every chat. In the rest of this file, `ledger.csv` means the ledger path above.
+First check whether `~/snackua-site/snackua-finance/ledger.csv` exists on this computer. That decides which of the two setups below applies.
+
+**On the user's Mac (Claude Code), when that file exists:**
+- Ledger: `~/snackua-site/snackua-finance/ledger.csv`. Always use this full path, whichever folder the chat was started in.
+- Screenshots folder: `~/snackua-site/snackua-finance/screenshots/`.
+
+**In a Claude chat (claude.ai or the Chat tab of the Claude app), when it doesn't exist:** the chat can't reach the Mac's files.
+- The user attaches their current `ledger.csv` together with the screenshots. If it isn't attached, ask for it before writing anything. If the user says they don't have one yet, start a new ledger with the header line under "Ledger template".
+- Copy the attached ledger into your working folder and do every step below on that copy.
+- At the end, give the updated `ledger.csv` back to the user as a downloadable file. Tell them to save it over `snackua-finance/ledger.csv` on their Mac, in the snackua-site folder in their home folder, so the next chat and Claude Code start from the latest version.
+
+**The totals script** (`totals.py`) is in the same folder as this SKILL.md. Always pass it the ledger path:
+```bash
+python3 <this skill's folder>/totals.py --update-ledger <ledger path>
+python3 <this skill's folder>/totals.py <period> <ledger path>
+```
+
+In the rest of this file, `ledger.csv` means the ledger for the setup in use.
 
 ## Ledger template
 
@@ -62,7 +77,7 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
 
 ## Recording screenshots
 
-1. **Read every screenshot.** The user attaches images or gives a file or folder path. If they give no path, look in `~/snackua-site/snackua-finance/screenshots/`, which is kept out of git. Open each image with the Read tool; for a folder, read every `.png`, `.jpg` and `.jpeg` in filename order. If an image is `.heic`, convert a copy to JPEG first (`sips -s format jpeg <in> --out <out>`) and read the copy.
+1. **Read every screenshot.** The user attaches images or gives a file or folder path. On the Mac, if they give no path, look in `~/snackua-site/snackua-finance/screenshots/`, which is kept out of git. Open each image with the Read tool; for a folder, read every `.png`, `.jpg` and `.jpeg` in filename order. If an image is `.heic`, convert a copy to JPEG first (`sips -s format jpeg <in> --out <out>`) and read the copy.
 
 2. **Pull out the first six fields for each transaction** (the script fills Running Total). A statement or passbook screenshot can hold several transactions; each one gets its own row.
    - **Status:** record only completed transactions, shown as Completed, Successful, Success or Paid. A bank SMS saying an account was debited or credited counts as completed. A Failed, Pending, Declined or Processing payment is not written; list it in the report instead.
@@ -90,7 +105,7 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
    - Wrap a field in double quotes if it contains a comma or a double quote, e.g. `"Gupta, Sons & Co"`; a double quote inside the field is written twice (`""`).
    - Then always run:
      ```bash
-     python3 ~/snackua-site/snackua-finance/totals.py --update-ledger
+     python3 <this skill's folder>/totals.py --update-ledger <ledger path>
      ```
      It sorts the rows by date (a back-dated row moves into place; on the same date, new rows stay after the rows already there), adds any missing columns to an older ledger, fills Running Total on every row, and saves the previous version as `ledger.backup.csv`. If it lists a problem row instead, it has changed nothing: fix that row and run it again.
    - Never type a Running Total by hand, and never change or delete existing rows unless the user asks.
@@ -99,6 +114,7 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
    - Show the rows just added as a table, including the Running Total the script filled in.
    - For each date that got a new row, give that date's totals as described under "Totals" below. They cover **all** ledger rows on that date, not only the new ones.
    - Give the running total after the last row, as printed by `--update-ledger`.
+   - In a Claude chat, finish by giving the updated `ledger.csv` as a downloadable file, with the reminder to save it over the one on the Mac.
    - List everything not recorded, with the reason: failed or pending payments, refunds of unrecorded payments, payments recorded once because two screenshots showed the same one, and rows waiting for an answer, with the question.
 
 ## Other requests
@@ -112,7 +128,7 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
 Always calculate totals with the script that comes with this skill, never by adding up in your head:
 
 ```bash
-python3 ~/snackua-site/snackua-finance/totals.py <period>
+python3 <this skill's folder>/totals.py <period> <ledger path>
 ```
 
 `<period>` is a day (`2026-11-25`), a month (`2026-11`), a year (`2026`) or a range (`2026-11-01..2026-11-15`). When the user asks about one account, add `--account "<label>"`; any part of the label works, e.g. `--account SBI` or `--account 5678`. The script reads `ledger.csv` and prints money in, money out and net in rupees with Indian commas (`₹1,23,456.00`), and a by-account breakdown when the period has more than one account.
