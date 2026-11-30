@@ -91,16 +91,32 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
 
 5. **Report back.**
    - Show the rows just added as a table.
-   - For each date that got a new row, give totals for **all** ledger rows on that date, not only the new ones, labelled in plain words:
-     - Money in (debits, `+`): total and number of entries
-     - Money out (credits, `-`): total and number of entries
-     - Net (money in minus money out; positive means more came in than went out)
+   - For each date that got a new row, give that date's totals as described under "Totals" below. They cover **all** ledger rows on that date, not only the new ones.
    - List everything not recorded, with the reason: failed or pending payments, refunds of unrecorded payments, payments recorded once because two screenshots showed the same one, and rows waiting for an answer, with the question.
 
 ## Other requests
 
-- **Show entries or totals** for a day, a month or an account: read `ledger.csv`, filter, and report the totals with the same "Money in / Money out / Net" labels as step 5.
+- **Show totals** for a day, a month, a year or a date range, for all accounts or one: follow "Totals" below.
+- **Show entries**: list the matching rows from `ledger.csv` as a table, then give the totals for the same period.
 - **Correct a row**: show the row as it is and as it will be, then edit only that row.
+
+## Totals
+
+Always calculate totals with the script that comes with this skill, never by adding up in your head:
+
+```bash
+python3 ~/snackua-site/snackua-finance/totals.py <period>
+```
+
+`<period>` is a day (`2026-11-25`), a month (`2026-11`), a year (`2026`) or a range (`2026-11-01..2026-11-15`). When the user asks about one account, add `--account "<label>"`; any part of the label works, e.g. `--account SBI` or `--account 5678`. The script reads `ledger.csv` and prints money in, money out and net in rupees with Indian commas (`₹1,23,456.00`), and a by-account breakdown when the period has more than one account.
+
+Show its figures exactly as printed, in this order:
+- The period, with "so far, up to <date>" when the script adds it (the period isn't over yet).
+- Money in (debits, `+`) and Money out (credits, `-`), each with its number of entries. Show both lines even when one is ₹0.00 from 0 entries.
+- Net, with the script's plain-words explanation, e.g. `−₹4,130.00 (₹4,130.00 more went out than came in)`.
+- The by-account lines, when the script prints them.
+
+When the user asks only for a total, give just the totals, not the rows. If any rows for that period are still waiting for an answer (step 3), say they aren't included yet.
 
 ## Privacy
 
