@@ -1,6 +1,6 @@
 ---
 name: snackua-finance
-description: Record Snackua's daily bank and UPI transactions from payment screenshots into the finance ledger (~/snackua-site/snackua-finance/ledger.csv). Use when the user shares or points to payment screenshots (GPay, PhonePe, Paytm, a bank app, SMS alerts) and wants them logged, asks to record a debit or credit, or asks for a day's or month's entries and totals.
+description: Record Snackua's daily bank and UPI transactions from payment screenshots into the finance ledger (~/snackua-site/snackua-finance/ledger.csv). Use when the user shares or points to payment screenshots (GPay, PhonePe, Paytm, a bank app, SMS alerts) and wants them logged, asks to record a debit or credit, or asks for entries, totals or the running total for a day, month or account.
 ---
 
 # Snackua Finance Ledger
@@ -15,10 +15,10 @@ This skill file lives in `~/snackua-site/snackua-finance/`, and `~/.claude/skill
 
 ## Ledger template
 
-`ledger.csv` has exactly these six columns, in this order. Its header line is:
+`ledger.csv` has exactly these seven columns, in this order. Its header line is:
 
 ```
-Date of Payment,Payment Account,Name,Amount,Debit/Credit,Note
+Date of Payment,Payment Account,Name,Amount,Debit/Credit,Note,Running Total
 ```
 
 | Column | What goes in it | Example |
@@ -29,6 +29,7 @@ Date of Payment,Payment Account,Name,Amount,Debit/Credit,Note
 | Amount | The number only, with no ₹ sign and no commas, to two decimals | `2450.00` |
 | Debit/Credit | `+` for a debit (money in), `-` for a credit (money out) | `-` |
 | Note | What the payment was for: the note on the screenshot, or the user's answer when there is none | `Packaging boxes for Diwali orders` |
+| Running Total | Money in minus money out for every row from the first row of the ledger down to this one, across all accounts. Filled in by the script (step 4), never typed by hand. It is not the bank balance, which also includes money from before the ledger started | `-4130.00` |
 
 ### Sign rule
 
@@ -63,7 +64,7 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
 
 1. **Read every screenshot.** The user attaches images or gives a file or folder path. If they give no path, look in `~/snackua-site/snackua-finance/screenshots/`, which is kept out of git. Open each image with the Read tool; for a folder, read every `.png`, `.jpg` and `.jpeg` in filename order. If an image is `.heic`, convert a copy to JPEG first (`sips -s format jpeg <in> --out <out>`) and read the copy.
 
-2. **Pull out the five fields for each transaction.** A statement or passbook screenshot can hold several transactions; each one gets its own row.
+2. **Pull out the first six fields for each transaction** (the script fills Running Total). A statement or passbook screenshot can hold several transactions; each one gets its own row.
    - **Status:** record only completed transactions, shown as Completed, Successful, Success or Paid. A bank SMS saying an account was debited or credited counts as completed. A Failed, Pending, Declined or Processing payment is not written; list it in the report instead.
    - **Date:** use the date printed on the receipt or in the SMS text, not the phone's status-bar clock or the time an SMS arrived. Indian bank SMS put the day first, so `27-11-26` and `27/11/2026` both mean `2026-11-27`; a two-digit year `YY` means `20YY`. If the year is missing, use the current year, unless that puts the date in the future, in which case use the previous year.
    - **Payment Account and Name:** follow "Account labels" and "Names" above. If a screenshot doesn't show which Snackua account was used, ask the user. If several screenshots in the batch lack it, ask once, and ask whether the answer applies to all of them.
@@ -84,21 +85,27 @@ Never copy the bank's words "debited" or "credited", or the +/− sign an app pr
      - Hold the rows without a note until the user answers; rows that already have a note can be written first.
 
 4. **Write to the ledger.**
-   - If `ledger.csv` is missing, create it with the header line above. If it has the older five-column header without `Note`, first add `,Note` to the header and an empty Note to every existing row.
-   - Keep the file sorted by date, oldest first. Insert a back-dated row in its place. On the same date, new rows go after the rows already in the ledger, in the order of the screenshots.
+   - If `ledger.csv` is missing, create it with the header line above.
+   - Add each new row at the **end** of the file, in the order of the screenshots, with Running Total left empty, so the row ends with a comma: `2026-10-14,HDFC Bank XX1234,Mehta Spices,3100.00,-,Chilli powder 10 kg,`
    - Wrap a field in double quotes if it contains a comma or a double quote, e.g. `"Gupta, Sons & Co"`; a double quote inside the field is written twice (`""`).
-   - Never change or delete existing rows unless the user asks.
+   - Then always run:
+     ```bash
+     python3 ~/snackua-site/snackua-finance/totals.py --update-ledger
+     ```
+     It sorts the rows by date (a back-dated row moves into place; on the same date, new rows stay after the rows already there), adds any missing columns to an older ledger, fills Running Total on every row, and saves the previous version as `ledger.backup.csv`. If it lists a problem row instead, it has changed nothing: fix that row and run it again.
+   - Never type a Running Total by hand, and never change or delete existing rows unless the user asks.
 
 5. **Report back.**
-   - Show the rows just added as a table.
+   - Show the rows just added as a table, including the Running Total the script filled in.
    - For each date that got a new row, give that date's totals as described under "Totals" below. They cover **all** ledger rows on that date, not only the new ones.
+   - Give the running total after the last row, as printed by `--update-ledger`.
    - List everything not recorded, with the reason: failed or pending payments, refunds of unrecorded payments, payments recorded once because two screenshots showed the same one, and rows waiting for an answer, with the question.
 
 ## Other requests
 
 - **Show totals** for a day, a month, a year or a date range, for all accounts or one: follow "Totals" below.
 - **Show entries**: list the matching rows from `ledger.csv` as a table, then give the totals for the same period.
-- **Correct a row**: show the row as it is and as it will be, then edit only that row.
+- **Correct a row**: show the row as it is and as it will be, then edit only that row and run `totals.py --update-ledger` so every Running Total after it is updated.
 
 ## Totals
 
@@ -115,6 +122,7 @@ Show its figures exactly as printed, in this order:
 - Money in (debits, `+`) and Money out (credits, `-`), each with its number of entries. Show both lines even when one is ₹0.00 from 0 entries.
 - Net, with the script's plain-words explanation, e.g. `−₹4,130.00 (₹4,130.00 more went out than came in)`.
 - The by-account lines, when the script prints them.
+- The running total at the end of the period (all accounts), when the script prints it.
 
 When the user asks only for a total, give just the totals, not the rows. If any rows for that period are still waiting for an answer (step 3), say they aren't included yet.
 
@@ -125,20 +133,22 @@ When the user asks only for a total, give just the totals, not the rows. If any 
 
 ## Examples
 
+Each row is shown as you write it, with Running Total left empty for the script to fill.
+
 Payment app receipt: "Paid to Mehta Spices, ₹3,100, 14 Oct 2026, Debited from HDFC Bank ••1234, Completed", with no note. Snackua paid, so money out. The skill asks what it was for, and the user answers "Chilli powder 10 kg":
 
 ```
-2026-10-14,HDFC Bank XX1234,Mehta Spices,3100.00,-,Chilli powder 10 kg
+2026-10-14,HDFC Bank XX1234,Mehta Spices,3100.00,-,Chilli powder 10 kg,
 ```
 
 Payment app receipt: "Received from Rohan Das, ₹640, Credited to State Bank of India XX5678, 15 Oct 2026, Message: Makhana combo x2". Snackua was paid, so money in. The note is on the screenshot, so no question is needed:
 
 ```
-2026-10-15,SBI XX5678,Rohan Das,640.00,+,Makhana combo x2
+2026-10-15,SBI XX5678,Rohan Das,640.00,+,Makhana combo x2,
 ```
 
 Bank SMS: "Rs.950.00 debited from HDFC Bank A/c XX1234 on 16-10-26 to VPA kraftbox@okaxis KRAFTBOX SUPPLIES. Avl Bal Rs.20,000.00". The bank says "debited", but that is Snackua's account paying out, so money out. The balance is not recorded. There is no note; the user answers "Kraft boxes, 200 pcs", which has a comma, so it is quoted:
 
 ```
-2026-10-16,HDFC Bank XX1234,Kraftbox Supplies,950.00,-,"Kraft boxes, 200 pcs"
+2026-10-16,HDFC Bank XX1234,Kraftbox Supplies,950.00,-,"Kraft boxes, 200 pcs",
 ```
