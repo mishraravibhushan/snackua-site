@@ -41,3 +41,7 @@ yarn-error.*
 
 # OS generated files
 Thumbs.db
+
+# Snackua finance ledger and payment screenshots (repo is public, keep these local)
+snackua-finance/*.csv
+snackua-finance/screenshots/

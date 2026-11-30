@@ -1,0 +1,128 @@
+---
+name: snackua-finance
+description: Record Snackua's daily bank and UPI transactions from payment screenshots into the finance ledger (~/snackua-site/snackua-finance/ledger.csv). Use when the user shares or points to payment screenshots (GPay, PhonePe, Paytm, a bank app, SMS alerts) and wants them logged, asks to record a debit or credit, or asks for a day's or month's entries and totals.
+---
+
+# Snackua Finance Ledger
+
+Reads payment screenshots and records each transaction as one row in the ledger.
+
+**Where things are.** Always use these full paths, whichever folder the chat was started in:
+- Ledger: `~/snackua-site/snackua-finance/ledger.csv`
+- Screenshots folder: `~/snackua-site/snackua-finance/screenshots/`
+
+This skill file lives in `~/snackua-site/snackua-finance/`, and `~/.claude/skills/snackua-finance` is a link to that folder so the skill works in every chat. In the rest of this file, `ledger.csv` means the ledger path above.
+
+## Ledger template
+
+`ledger.csv` has exactly these six columns, in this order. Its header line is:
+
+```
+Date of Payment,Payment Account,Name,Amount,Debit/Credit,Note
+```
+
+| Column | What goes in it | Example |
+|---|---|---|
+| Date of Payment | The transaction date, written as `YYYY-MM-DD` | `2026-11-28` |
+| Payment Account | Snackua's own account that the money left or came into, written as described under "Account labels" | `HDFC Bank XX1234` |
+| Name | The other party: who paid Snackua (money in) or who Snackua paid (money out), written as described under "Names" | `Sharma Packaging Pvt Ltd` |
+| Amount | The number only, with no ₹ sign and no commas, to two decimals | `2450.00` |
+| Debit/Credit | `+` for a debit (money in), `-` for a credit (money out) | `-` |
+| Note | What the payment was for: the note on the screenshot, or the user's answer when there is none | `Packaging boxes for Diwali orders` |
+
+### Sign rule
+
+First work out which side of the payment Snackua is on, then write the sign:
+
+- **Debit, written `+`**: money came **into** Snackua's account. Snackua was paid.
+- **Credit, written `-`**: money went **out** of Snackua's account. Snackua paid someone.
+
+Clues that Snackua paid (money out): "Paid to", "Sent to", "Transfer to", "Payment to", "Withdrawn", or a bank SMS saying Snackua's own account was debited.
+
+Clues that Snackua was paid (money in): "Received from", "Refund" (but see step 3 for refunds of failed payments), "Cashback", "Deposit", or a bank SMS saying Snackua's own account was credited.
+
+Be careful with lines like "Debited from" and "Credited to". They can name either party's bank; on a "Paid to" receipt, "Credited to" is often the payee's bank, not Snackua's. Check whose account the line names before using it as a clue.
+
+Never copy the bank's words "debited" or "credited", or the +/− sign an app prints next to the amount, into the ledger. Banks describe it from their own side, which is the opposite of this ledger: an SMS saying "Rs.500 debited from your A/c" is money out and is written `-` here.
+
+### Account labels
+
+- Write the account as `<bank short name> XX<last 4 digits>`, e.g. `HDFC Bank XX1234`, `SBI XX5678`, `ICICI Bank XX9012`.
+- Use the common short name of the bank: `SBI` (not "State Bank of India"), `HDFC Bank`, `ICICI Bank`, `Axis Bank`, `Kotak Bank`, `Bank of Baroda`, `PNB`.
+- Turn any masked form of the number (`••1234`, `x1234`, `A/c XX1234`, `****1234`) into `XX1234`.
+- If no bank is shown, only a UPI ID, use the UPI ID.
+- The same bank with the same last 4 digits is the same account. If the ledger already has a label for it, reuse that label exactly.
+
+### Names
+
+- Use the person's or business's name. If both a name and a UPI ID or phone number are shown, use the name; use the UPI ID only when no name is shown.
+- Write names in normal capitals: `FRESH FARMS DAIRY` becomes `Fresh Farms Dairy`. Keep acronyms in capitals (`ABC Traders`) and keep suffixes like `Pvt Ltd` as shown.
+- If the ledger already has the same party under a slightly different spelling (for example with or without `Pvt Ltd`), reuse the existing spelling.
+
+## Recording screenshots
+
+1. **Read every screenshot.** The user attaches images or gives a file or folder path. If they give no path, look in `~/snackua-site/snackua-finance/screenshots/`, which is kept out of git. Open each image with the Read tool; for a folder, read every `.png`, `.jpg` and `.jpeg` in filename order. If an image is `.heic`, convert a copy to JPEG first (`sips -s format jpeg <in> --out <out>`) and read the copy.
+
+2. **Pull out the five fields for each transaction.** A statement or passbook screenshot can hold several transactions; each one gets its own row.
+   - **Status:** record only completed transactions, shown as Completed, Successful, Success or Paid. A bank SMS saying an account was debited or credited counts as completed. A Failed, Pending, Declined or Processing payment is not written; list it in the report instead.
+   - **Date:** use the date printed on the receipt or in the SMS text, not the phone's status-bar clock or the time an SMS arrived. Indian bank SMS put the day first, so `27-11-26` and `27/11/2026` both mean `2026-11-27`; a two-digit year `YY` means `20YY`. If the year is missing, use the current year, unless that puts the date in the future, in which case use the previous year.
+   - **Payment Account and Name:** follow "Account labels" and "Names" above. If a screenshot doesn't show which Snackua account was used, ask the user. If several screenshots in the batch lack it, ask once, and ask whether the answer applies to all of them.
+   - **Google Pay:** the success screen (big tick, "Paid to", no bank shown) never shows the account. Its transaction-details screen, opened from the payment history, shows the bank and last 4 digits (e.g. `HDFC Bank 1234`) and the UPI transaction ID, so when asking for the account, offer the user the option of sharing that screen. A success screen and a details screen for the same payment are one payment. On the details screen, the "To" line is the other party; the "From" line is Snackua's own account holder, not the Name. A "Pay via Razorpay" (or similar) label is the payment gateway, not the payee.
+   - **Note:** copy any note typed for the payment, as written, whichever side typed it. Look for a text bubble or line under the amount, or a line labelled "Note", "Message", "Remarks" or "Purpose"; in a bank SMS, "Info" or "Remarks". Text the app or bank adds by itself is not a note: "Pay via Razorpay", "Paid via Google Pay", "Sent using Paytm", "Payment from PhonePe", "UPI", "Avl Bal …", "Not you? Call …" and the like. Keep it on one line.
+
+3. **Check before writing.**
+   - If any field is unreadable or would be a guess, ask the user. Never invent a value. Write the rest of the batch meanwhile, hold only the rows waiting on an answer, and list them in the report.
+   - **Duplicates:** the same payment is often captured twice, for example as an app receipt and as a bank SMS, with the Name spelled differently.
+     - Within the batch, compare the UPI Ref, UTR or transaction ID when both screenshots show one. The same number means the same payment: record it once, without asking. Different numbers mean two separate payments: record both.
+     - Otherwise, a row is a likely duplicate if another row, in the ledger or in this batch, has the same Date, Amount, sign and account (same bank and last 4 digits) and the Names could be the same party, such as `SHARMA PACKAGING` and `Sharma Packaging Pvt Ltd`. Show both, ask whether it is one payment or two, and hold that row until the user answers. The same date and amount paid to clearly different parties is two payments: record both.
+     - When keeping one copy of a payment, take the details from the fuller one, usually the app receipt rather than the bank SMS, which often shortens names.
+   - **Refunds of failed payments:** a refund for a payment that was never recorded (because it failed) is not recorded either, since the two cancel out; mention it in the report. If the user says money for a failed payment was taken and never refunded, record it as money out (`-`).
+   - **Missing notes:** if the payment screen has no note, prompt the user for one before writing that row. Use the AskUserQuestion tool so the user gets a prompt to answer; only if that tool isn't available, ask in chat.
+     - Ask one question per payment, up to 4 questions per prompt (more payments → another prompt). Each question names the date, the other party, the amount and the direction, e.g. "What was the ₹3,100 paid to Mehta Spices on 14 Oct 2026 for?", with the header `Note`.
+     - Give these options: "No note needed" (write the row with the Note empty) and "Skip for now" (hold the row and list it in the report). If the ledger already has a note for the same Name, add the most recent one as a third option, e.g. "Same as last time: Chilli powder 10 kg".
+     - The user types the note in the prompt's free-text answer. Use that text as the Note.
+     - Hold the rows without a note until the user answers; rows that already have a note can be written first.
+
+4. **Write to the ledger.**
+   - If `ledger.csv` is missing, create it with the header line above. If it has the older five-column header without `Note`, first add `,Note` to the header and an empty Note to every existing row.
+   - Keep the file sorted by date, oldest first. Insert a back-dated row in its place. On the same date, new rows go after the rows already in the ledger, in the order of the screenshots.
+   - Wrap a field in double quotes if it contains a comma or a double quote, e.g. `"Gupta, Sons & Co"`; a double quote inside the field is written twice (`""`).
+   - Never change or delete existing rows unless the user asks.
+
+5. **Report back.**
+   - Show the rows just added as a table.
+   - For each date that got a new row, give totals for **all** ledger rows on that date, not only the new ones, labelled in plain words:
+     - Money in (debits, `+`): total and number of entries
+     - Money out (credits, `-`): total and number of entries
+     - Net (money in minus money out; positive means more came in than went out)
+   - List everything not recorded, with the reason: failed or pending payments, refunds of unrecorded payments, payments recorded once because two screenshots showed the same one, and rows waiting for an answer, with the question.
+
+## Other requests
+
+- **Show entries or totals** for a day, a month or an account: read `ledger.csv`, filter, and report the totals with the same "Money in / Money out / Net" labels as step 5.
+- **Correct a row**: show the row as it is and as it will be, then edit only that row.
+
+## Privacy
+
+- Record only the last 4 digits of an account number. Never record a full account number, balance, UPI PIN, OTP or card number.
+- The snackua-site repo is public on GitHub, so `ledger.csv` and the `screenshots/` folder are listed in `.gitignore`. Never commit them or force-add them.
+
+## Examples
+
+Payment app receipt: "Paid to Mehta Spices, ₹3,100, 14 Oct 2026, Debited from HDFC Bank ••1234, Completed", with no note. Snackua paid, so money out. The skill asks what it was for, and the user answers "Chilli powder 10 kg":
+
+```
+2026-10-14,HDFC Bank XX1234,Mehta Spices,3100.00,-,Chilli powder 10 kg
+```
+
+Payment app receipt: "Received from Rohan Das, ₹640, Credited to State Bank of India XX5678, 15 Oct 2026, Message: Makhana combo x2". Snackua was paid, so money in. The note is on the screenshot, so no question is needed:
+
+```
+2026-10-15,SBI XX5678,Rohan Das,640.00,+,Makhana combo x2
+```
+
+Bank SMS: "Rs.950.00 debited from HDFC Bank A/c XX1234 on 16-10-26 to VPA kraftbox@okaxis KRAFTBOX SUPPLIES. Avl Bal Rs.20,000.00". The bank says "debited", but that is Snackua's account paying out, so money out. The balance is not recorded. There is no note; the user answers "Kraft boxes, 200 pcs", which has a comma, so it is quoted:
+
+```
+2026-10-16,HDFC Bank XX1234,Kraftbox Supplies,950.00,-,"Kraft boxes, 200 pcs"
+```
