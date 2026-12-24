@@ -8,6 +8,12 @@ Usage:
       Running Total column on every row. Saves the previous version as
       ledger.backup.csv next to the ledger first.
 
+  python3 totals.py --check LEDGER [BYTES]
+      Run on a copy just downloaded from or uploaded to Google Drive. Checks
+      every row and that the Running Total column adds up, without changing
+      the file. BYTES is the size Drive reports; a different size means the
+      copy is not the same file.
+
   python3 totals.py PERIOD [LEDGER] [--account TEXT]
       Prints money in, money out and net for a period, plus the running
       total at the end of that period.
@@ -29,6 +35,9 @@ import shutil
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+
+# "Today" in India, whatever time zone the script runs in.
+INDIA = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 DEFAULT_LEDGER = "~/snackua-site/snackua-finance/ledger.csv"
 COLUMNS = ["Date of Payment", "Payment Account", "Name", "Amount",
@@ -111,6 +120,30 @@ def update_ledger(ledger):
         print(f"Running total after the last row ({rows[-1]['Date of Payment']}): {inr(running, signed=True)}")
 
 
+def check_ledger(ledger, expected_bytes):
+    rows = read_rows(ledger)
+    size = ledger.stat().st_size
+    problems = []
+    if expected_bytes is not None and size != expected_bytes:
+        problems.append(f"the file is {size} bytes, but {expected_bytes} were expected")
+    with open(ledger, newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f), [])
+    if header != COLUMNS:
+        problems.append(f"line 1: the header is not {','.join(COLUMNS)}")
+    row_problems = problems_in(rows)
+    problems += row_problems
+    running = Decimal(0)
+    if not row_problems:
+        for line, r in enumerate(rows, start=2):
+            running += signed_amount(r)
+            if r.get("Running Total") != f"{running:.2f}":
+                problems.append(f"line {line}: Running Total is {r.get('Running Total')!r}, but the rows add up to {running:.2f}")
+                break  # every later row would be off too
+    if problems:
+        sys.exit("Ledger check FAILED:\n  " + "\n  ".join(problems))
+    print(f"Ledger check passed: {len(rows)} {'row' if len(rows) == 1 else 'rows'}, {size} bytes, running total {inr(running, signed=True)}")
+
+
 def summarise(rows):
     money_in = [Decimal(r["Amount"]) for r in rows if r["Debit/Credit"].strip() == "+"]
     money_out = [Decimal(r["Amount"]) for r in rows if r["Debit/Credit"].strip() == "-"]
@@ -140,7 +173,7 @@ def period_totals(period, ledger, account_filter):
     if account_filter:
         rows = [r for r in rows if account_filter.lower() in r["Payment Account"].lower()]
 
-    today = datetime.date.today().isoformat()
+    today = datetime.datetime.now(INDIA).date().isoformat()
     so_far = f" (so far, up to {today})" if in_period(today) else ""
     print(f"Period: {period}{so_far}")
     if account_filter:
@@ -181,6 +214,11 @@ def main():
 
     if args[0] == "--update-ledger":
         update_ledger(Path(args[1] if len(args) > 1 else DEFAULT_LEDGER).expanduser())
+        return
+    if args[0] == "--check":
+        if len(args) not in (2, 3) or (len(args) == 3 and not args[2].isdigit()):
+            sys.exit(__doc__)
+        check_ledger(Path(args[1]).expanduser(), int(args[2]) if len(args) == 3 else None)
         return
     period_totals(args[0], Path(args[1] if len(args) > 1 else DEFAULT_LEDGER).expanduser(), account_filter)
 
