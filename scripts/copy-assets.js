@@ -1,19 +1,25 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const seo = require('./seo.config');
+
+// Content the structured data is built from, so JSON-LD can never drift out of
+// sync with what the pages actually say.
+const productsContent = require('../content/products.json');
+const faqsContent = require('../content/faqs.json');
 
 // Function to copy directory recursively
 function copyDir(src, dest) {
   if (!fs.existsSync(dest)) {
     fs.mkdirSync(dest, { recursive: true });
   }
-  
+
   const entries = fs.readdirSync(src, { withFileTypes: true });
-  
+
   for (let entry of entries) {
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
-    
+
     if (entry.isDirectory()) {
       copyDir(srcPath, destPath);
     } else {
@@ -22,74 +28,281 @@ function copyDir(src, dest) {
   }
 }
 
-
-// Link crawlers — Facebook, WhatsApp, Instagram, Google — do not run JavaScript,
-// so anything added to <head> after React mounts is invisible to them and a
-// shared snackua.com link previews as a bare URL with no title, description or
-// image. Since every order starts life as a shared WhatsApp link, these tags
+// ---------------------------------------------------------------------------
+// SEO: per-page <head>, structured data, robots.txt and sitemap.xml.
+//
+// Link crawlers — Facebook, WhatsApp, Instagram, Google's first pass — do not
+// run JavaScript, so anything added to <head> after React mounts is invisible
+// to them: a shared link previews as a bare URL and a sub-page is seen as the
+// homepage. Since every order starts life as a shared WhatsApp link, these tags
 // have to be in the HTML as served.
 //
-// They are stamped in here rather than in app/+html.tsx because that file is
-// only honoured under static rendering (web.output: "static"), and this app
-// exports as a single-page bundle. Runs before fingerprintImageUrls so the
-// og:image URL picks up a content hash like every other image reference.
-function injectMetaTags(distDir) {
-  const htmlPath = path.join(distDir, 'index.html');
-  if (!fs.existsSync(htmlPath)) return;
+// This app exports as a single-page bundle (no web.output: "static"), so Expo
+// emits one index.html for every route. We clone that shell into one real HTML
+// file per route and stamp each with its own title, description, canonical and
+// Open Graph tags. GitHub Pages serves "products.html" for a request to
+// "/products", so these become genuine 200-status, individually indexable and
+// shareable pages. Runs before fingerprintImageUrls so every og:image URL picks
+// up a content hash like every other image reference.
+// ---------------------------------------------------------------------------
 
-  const siteUrl = 'https://snackua.com';
-  const title = 'Snackua | Baked Thekua Cookies, Made in Bengaluru';
-  const description =
-    'The thekua you grew up on, baked instead of fried. Made with ghee, palm jaggery and whole wheat atta — no maida, no refined oil. Box of 8, delivered across Bengaluru.';
-  const ogImage = `${siteUrl}/images/hero-banner.jpg`;
+// Proves ownership of snackua.com to Meta, which gates Aggregated Event
+// Measurement (the iOS conversion setup). Public by design — it is meant to be
+// readable in page source, so it is not a secret in this public repo. Meta
+// re-checks periodically, so it has to stay here permanently.
+const FACEBOOK_DOMAIN_VERIFICATION = 'z0phod6ajt7f2vmkfqfmt3orj8185k';
 
-  // Proves ownership of snackua.com to Meta, which gates Aggregated Event
-  // Measurement (the iOS conversion setup). Public by design — it is meant to
-  // be readable in page source, so it is not a secret in this public repo.
-  // Meta re-checks periodically, so it has to stay here permanently.
-  const facebookDomainVerification = 'z0phod6ajt7f2vmkfqfmt3orj8185k';
+// A marker so a second run (without a fresh `expo export`) does not inject twice.
+const SEO_MARKER = '<!-- snackua-seo -->';
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// `</script>` inside a JSON-LD string literal would close the block early;
+// escaping "<" as \u003c is the standard, JSON-safe guard.
+function jsonLdScript(obj) {
+  const json = JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">\n${json}\n    </script>`;
+}
+
+function abs(pathOrUrl) {
+  if (/^https?:\/\//.test(pathOrUrl)) return pathOrUrl;
+  return seo.SITE_URL + pathOrUrl;
+}
+
+function urlFor(route) {
+  return route.path === '/' ? `${seo.SITE_URL}/` : `${seo.SITE_URL}${route.path}`;
+}
+
+// ---- structured data builders -------------------------------------------
+
+function organizationLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: seo.SITE_NAME,
+    url: `${seo.SITE_URL}/`,
+    logo: seo.LOGO,
+    description:
+      'Baked thekua cookies made with whole wheat atta, desi ghee and palm jaggery — no maida, no refined oil.',
+    sameAs: seo.SOCIAL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: seo.WHATSAPP_PHONE,
+      contactType: 'customer service',
+      areaServed: 'IN',
+      availableLanguage: ['en', 'hi'],
+    },
+  };
+}
+
+function websiteLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: seo.SITE_NAME,
+    url: `${seo.SITE_URL}/`,
+  };
+}
+
+function productLd() {
+  const p = productsContent.products[0];
+  const price = String(p.price).replace(/[^\d.]/g, '');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    image: [abs(p.image), abs(p.closeupImage)].filter(Boolean),
+    description: p.description,
+    brand: { '@type': 'Brand', name: seo.SITE_NAME },
+    category: 'Cookies',
+    offers: {
+      '@type': 'Offer',
+      url: `${seo.SITE_URL}/products`,
+      price,
+      priceCurrency: 'INR',
+      availability: 'https://schema.org/InStock',
+      seller: { '@type': 'Organization', name: seo.SITE_NAME },
+    },
+  };
+}
+
+function faqLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqsContent.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
+}
+
+function breadcrumbLd(route) {
+  const items = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${seo.SITE_URL}/` },
+  ];
+  if (route.path !== '/') {
+    items.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: route.breadcrumb,
+      item: urlFor(route),
+    });
+  }
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items };
+}
+
+const SCHEMA_BUILDERS = {
+  organization: organizationLd,
+  website: websiteLd,
+  product: productLd,
+  faq: faqLd,
+  breadcrumb: breadcrumbLd,
+};
+
+function structuredDataFor(route) {
+  return (route.schema || [])
+    .map((name) => {
+      const build = SCHEMA_BUILDERS[name];
+      if (!build) return null;
+      return jsonLdScript(build(route));
+    })
+    .filter(Boolean);
+}
+
+// ---- head fragments ------------------------------------------------------
+
+function analyticsTag() {
+  if (!seo.GA4_ID) return '';
+  return (
+    `<!-- Google tag (gtag.js) -->\n` +
+    `    <script async src="https://www.googletagmanager.com/gtag/js?id=${esc(seo.GA4_ID)}"></script>\n` +
+    `    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(seo.GA4_ID)}');</script>`
+  );
+}
+
+function verificationTag() {
+  if (!seo.GSC_VERIFICATION) return '';
+  return `<meta name="google-site-verification" content="${esc(seo.GSC_VERIFICATION)}" />`;
+}
+
+function metaTagsFor(route) {
+  const url = urlFor(route);
+  const image = route.ogImage || seo.DEFAULT_OG_IMAGE;
+  const isHeroImage = image === seo.DEFAULT_OG_IMAGE;
+  const imageAlt = route.ogImageAlt || 'A box of Snackua baked thekua cookies';
 
   const tags = [
-    `<meta name="facebook-domain-verification" content="${facebookDomainVerification}" />`,
-    `<meta name="description" content="${description}" />`,
-    `<link rel="canonical" href="${siteUrl}/" />`,
-    `<meta property="og:site_name" content="Snackua" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:image" content="${ogImage}" />`,
-    `<meta property="og:image:width" content="1920" />`,
-    `<meta property="og:image:height" content="1080" />`,
-    `<meta property="og:image:alt" content="A box of Snackua baked thekua cookies" />`,
-    `<meta property="og:url" content="${siteUrl}/" />`,
+    `<meta name="facebook-domain-verification" content="${FACEBOOK_DOMAIN_VERIFICATION}" />`,
+    `<meta name="description" content="${esc(route.description)}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    `<meta property="og:site_name" content="${esc(seo.SITE_NAME)}" />`,
+    `<meta property="og:title" content="${esc(route.title)}" />`,
+    `<meta property="og:description" content="${esc(route.description)}" />`,
+    `<meta property="og:image" content="${image}" />`,
+  ];
+  if (isHeroImage) {
+    tags.push(
+      `<meta property="og:image:width" content="1920" />`,
+      `<meta property="og:image:height" content="1080" />`
+    );
+  }
+  tags.push(
+    `<meta property="og:image:alt" content="${esc(imageAlt)}" />`,
+    `<meta property="og:url" content="${url}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${title}" />`,
-    `<meta name="twitter:description" content="${description}" />`,
-    `<meta name="twitter:image" content="${ogImage}" />`,
-  ].join('\n    ');
+    `<meta name="twitter:title" content="${esc(route.title)}" />`,
+    `<meta name="twitter:description" content="${esc(route.description)}" />`,
+    `<meta name="twitter:image" content="${image}" />`
+  );
+  return tags;
+}
 
-  let html = fs.readFileSync(htmlPath, 'utf8');
+function renderPage(shell, route) {
+  // Expo emits a bare <title>Snackua</title>; replace it rather than adding a
+  // second, which crawlers resolve inconsistently.
+  let html = shell.replace(/<title>.*?<\/title>/i, `<title>${esc(route.title)}</title>`);
 
-  if (html.includes('property="og:title"')) {
-    console.log('🔖 Meta tags already present, skipping');
+  const block = [
+    SEO_MARKER,
+    verificationTag(),
+    ...metaTagsFor(route),
+    analyticsTag(),
+    ...structuredDataFor(route),
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+
+  return html.replace('</head>', `  ${block}\n  </head>`);
+}
+
+function generatePages(distDir) {
+  const indexPath = path.join(distDir, 'index.html');
+  if (!fs.existsSync(indexPath)) {
+    console.log('⚠️  dist/index.html not found, skipping SEO injection');
     return;
   }
 
-  // Expo emits a bare <title>Snackua</title>; replace it rather than adding a
-  // second one, which crawlers resolve inconsistently.
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${title}</title>`);
-  html = html.replace('</head>', `  ${tags}\n  </head>`);
+  // The freshly exported index.html is the shell every route is cloned from.
+  const shell = fs.readFileSync(indexPath, 'utf8');
+  if (shell.includes(SEO_MARKER)) {
+    console.log('🔖 SEO tags already present, skipping');
+    return;
+  }
 
-  fs.writeFileSync(htmlPath, html);
-  console.log('🔖 Injected SEO and Open Graph tags into index.html');
+  let count = 0;
+  for (const route of seo.ROUTES) {
+    const outPath = path.join(distDir, route.file);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, renderPage(shell, route));
+    count++;
+  }
+  console.log(`🔖 Wrote SEO + Open Graph tags into ${count} page(s)`);
+}
+
+function generateRobots(distDir) {
+  const body =
+    `# Snackua — ${seo.SITE_URL}\n` +
+    `User-agent: *\n` +
+    `Allow: /\n\n` +
+    `Sitemap: ${seo.SITE_URL}/sitemap.xml\n`;
+  fs.writeFileSync(path.join(distDir, 'robots.txt'), body);
+  console.log('🤖 Wrote robots.txt');
+}
+
+function generateSitemap(distDir) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = seo.ROUTES.map(
+    (route) =>
+      `  <url>\n` +
+      `    <loc>${urlFor(route)}</loc>\n` +
+      `    <lastmod>${today}</lastmod>\n` +
+      `    <priority>${route.priority}</priority>\n` +
+      `  </url>`
+  ).join('\n');
+  const xml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `${urls}\n` +
+    `</urlset>\n`;
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml);
+  console.log(`🗺️  Wrote sitemap.xml (${seo.ROUTES.length} URLs)`);
 }
 
 // Image filenames are stable (hero-banner.jpg never changes name), so browsers
 // and the Pages CDN happily serve a stale copy for max-age=600 after the file
 // behind it has been replaced — a redesigned banner appeared not to deploy.
 // Stamp every reference with a hash of the file's own bytes, so replacing an
-// image changes its URL and clients fetch it immediately. Runs after the export,
-// rewriting the built output, because the bundle is already compiled by then.
+// image changes its URL and clients fetch it immediately. Runs after the pages
+// are generated, rewriting the built output, so og:image URLs are hashed too.
 function fingerprintImageUrls(distDir) {
   const imagesDir = path.join(distDir, 'images');
   if (!fs.existsSync(imagesDir)) return;
@@ -152,7 +365,9 @@ if (fs.existsSync(path.join(assetsDir, 'fonts'))) {
   console.log('✅ Fonts copied successfully');
 }
 
-injectMetaTags(distDir);
+generatePages(distDir);
+generateRobots(distDir);
+generateSitemap(distDir);
 
 fingerprintImageUrls(distDir);
 
