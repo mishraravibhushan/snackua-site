@@ -33,15 +33,27 @@ Visit: [snackua.com](https://snackua.com)
 - **Styling**: React Native StyleSheet
 - **Navigation**: Expo Router
 - **Deployment**: GitHub Pages
-- **Analytics**: Firebase Analytics, Google Analytics 4
+- **Analytics**: Meta Pixel (live); Google Analytics 4 ready (add your ID — see below)
+
+## 🔍 SEO
+
+Each page is served as its own HTML file with a unique title, description,
+canonical URL, Open Graph/Twitter tags and schema.org structured data, plus a
+`robots.txt` and `sitemap.xml`. These are stamped into the built output at
+deploy time by `scripts/copy-assets.js` (config in `scripts/seo.config.js`),
+because the app ships as a single-page bundle and link crawlers don't run JS.
+
+To finish setup (Google Analytics, Google Search Console, and pointing
+`snackua.in` at `snackua.com`), follow [`SEO_SETUP.md`](./SEO_SETUP.md).
 
 ## 🚀 Deployment
 
 This site is automatically deployed to GitHub Pages using GitHub Actions. The deployment process:
 
 1. Builds the web version using `npm run build:web`
-2. Adds `.nojekyll` file to disable Jekyll processing
-3. Deploys to GitHub Pages
+2. `scripts/copy-assets.js` copies images, stamps per-page SEO tags, and writes `robots.txt` + `sitemap.xml`
+3. Adds `.nojekyll` file to disable Jekyll processing
+4. Deploys to GitHub Pages
 
 ## 📞 Contact
 

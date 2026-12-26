@@ -94,16 +94,21 @@ runTest('Content JSON files are valid', () => {
   });
 });
 
-// Test 3: Check home.json has required fields
+// Test 3: Check home.json has the fields the home screen actually renders.
+// (The old assertion checked a long-gone schema — tagline/heroDescription/etc.
+// — and failed on every run after the content was restructured.)
 runTest('home.json has required fields', () => {
   const homeContent = JSON.parse(fs.readFileSync('content/home.json', 'utf8'));
-  const requiredFields = ['tagline', 'benefits', 'heroDescription', 'ctaText', 'ctaButtonText'];
-  
-  requiredFields.forEach(field => {
-    if (!homeContent[field]) {
-      throw new Error(`Missing field in home.json: ${field}`);
-    }
-  });
+
+  if (!homeContent.hero || !homeContent.hero.title || !homeContent.hero.subtitle) {
+    throw new Error('home.json must have hero.title and hero.subtitle');
+  }
+  if (!Array.isArray(homeContent.features) || homeContent.features.length === 0) {
+    throw new Error('home.json must have a non-empty features array');
+  }
+  if (!homeContent.cta || !homeContent.cta.whatsappLink) {
+    throw new Error('home.json must have cta.whatsappLink');
+  }
 });
 
 // Test 4: Check products.json has valid structure

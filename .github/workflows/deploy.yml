@@ -50,8 +50,14 @@ jobs:
       - name: Ensure babel preset for Expo is available
         run: npm install babel-preset-expo --no-audit --no-fund
         
+      - name: Run structural tests
+        run: npm test
+
       - name: Build web version
         run: npm run build:web
+
+      - name: Verify SEO output (per-page HTML, robots.txt, sitemap.xml)
+        run: npm run verify:seo
         
       - name: Add .nojekyll file
         run: touch dist/.nojekyll
