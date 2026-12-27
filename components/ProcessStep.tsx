@@ -25,7 +25,7 @@ export default function ProcessStep({ step, title, description, image, isLast = 
       </View>
       <View style={styles.content}>
         {hasImage ? (
-          <Image source={{ uri: image }} style={styles.image} accessibilityLabel={title} />
+          <Image source={{ uri: image }} style={styles.image} resizeMode="cover" accessibilityLabel={title} />
         ) : (
           <PlaceholderImage
             width={250}

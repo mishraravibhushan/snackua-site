@@ -14,7 +14,7 @@ export const colors = {
     light: '#A0522D',        // Light brown
     white: '#FFFFFF',
   },
-  whatsapp: '#25D366',
+  whatsapp: '#15803D',       // Accessible green: ~5:1 on white (was #25D366, ~2:1)
   success: '#4CAF50',
   warning: '#FF9800',
   error: '#F44336',

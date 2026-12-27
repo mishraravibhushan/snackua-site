@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     ...typography.button,
+    color: colors.white,
     marginLeft: spacing.sm,
   },
 });
