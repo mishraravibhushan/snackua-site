@@ -13,7 +13,6 @@ import { trackPixelEvent } from '../utils/metaPixel';
 // Import components
 import HeroImage from '../components/HeroImage';
 import FeatureCard from '../components/FeatureCard';
-import TestimonialCard from '../components/TestimonialCard';
 import ProcessStep from '../components/ProcessStep';
 import NutritionCard from '../components/NutritionCard';
 import Heading from '../components/Heading';
@@ -92,23 +91,6 @@ export default function HomeScreen() {
                 value={highlight.value}
                 description={highlight.description}
                 style={{ width: nutritionWidth }}
-              />
-            ))}
-          </View>
-        </View>
-
-        {/* Testimonials Section */}
-        <View style={styles.section}>
-          <Heading level={2} style={[type.h2, styles.sectionTitle]}>What Our Customers Say</Heading>
-          <View style={styles.testimonialsContainer}>
-            {homeContent.testimonials.map((testimonial, index) => (
-              <TestimonialCard
-                key={index}
-                name={testimonial.name}
-                location={testimonial.location}
-                text={testimonial.text}
-                rating={testimonial.rating}
-                image={testimonial.image}
               />
             ))}
           </View>
@@ -199,9 +181,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-  },
-  testimonialsContainer: {
-    paddingHorizontal: spacing.sm,
   },
   navigationContainer: {
     flexDirection: 'row',
