@@ -218,6 +218,17 @@ function verificationTag() {
   return `<meta name="google-site-verification" content="${esc(seo.GSC_VERIFICATION)}" />`;
 }
 
+// Preload the homepage hero. It is painted from a CSS background applied by
+// React, so without this the browser does not start fetching it until the JS
+// bundle has booted and set the style — a large slice of mobile LCP. The href
+// is root-relative, so fingerprintImageUrls() stamps it with the same ?v= hash
+// as the real request and the two dedupe into a single fetch.
+function preloadTags(route) {
+  if (route.path !== '/') return [];
+  const href = seo.DEFAULT_OG_IMAGE.replace(seo.SITE_URL, '');
+  return [`<link rel="preload" as="image" href="${href}" fetchpriority="high" />`];
+}
+
 function metaTagsFor(route) {
   const url = urlFor(route);
   const image = route.ogImage || seo.DEFAULT_OG_IMAGE;
@@ -258,6 +269,7 @@ function renderPage(shell, route) {
 
   const block = [
     SEO_MARKER,
+    ...preloadTags(route),
     verificationTag(),
     ...metaTagsFor(route),
     analyticsTag(),
