@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import ingredientsContent from '../content/ingredients.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -27,7 +28,7 @@ export default function IngredientsScreen() {
             <Card key={index} style={styles.ingredientCard}>
               <View style={styles.ingredientHeader}>
                 <Ionicons name="leaf" size={24} color={colors.primary} />
-                <Text style={styles.ingredientName}>{ingredient.name}</Text>
+                <Heading level={2} style={styles.ingredientName}>{ingredient.name}</Heading>
               </View>
               
               <Text style={styles.ingredientDescription}>

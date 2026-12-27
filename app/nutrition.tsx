@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import nutritionContent from '../content/nutrition.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -26,7 +27,7 @@ export default function NutritionScreen() {
           
           {nutritionContent.tables.map((table, tableIndex) => (
             <Card key={tableIndex} style={styles.tableCard}>
-              <Text style={styles.tableTitle}>{table.title}</Text>
+              <Heading level={2} style={styles.tableTitle}>{table.title}</Heading>
               <View style={styles.nutritionTable}>
                 {Object.entries(table.data).map(([key, value], index) => (
                   <View key={index} style={styles.tableRow}>
@@ -39,7 +40,7 @@ export default function NutritionScreen() {
           ))}
           
           <Card style={styles.benefitsCard}>
-            <Text style={styles.benefitsTitle}>Key Benefits</Text>
+            <Heading level={2} style={styles.benefitsTitle}>Key Benefits</Heading>
             {nutritionContent.benefits.map((benefit, index) => (
               <View key={index} style={styles.benefitItem}>
                 <Text style={styles.benefitBullet}>•</Text>

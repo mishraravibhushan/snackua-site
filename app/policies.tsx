@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import policiesContent from '../content/policies.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -24,7 +25,7 @@ export default function PoliciesScreen() {
           {policiesContent.sections.map((section, index) => (
             <Card key={index} style={styles.policyCard}>
               <View style={styles.policyHeader}>
-                <Text style={styles.policyTitle}>{section.title}</Text>
+                <Heading level={2} style={styles.policyTitle}>{section.title}</Heading>
                 <Text style={styles.lastUpdated}>
                   Last updated: {section.lastUpdated}
                 </Text>

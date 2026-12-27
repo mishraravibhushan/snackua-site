@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import howWeMakeContent from '../content/how-we-make.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -29,14 +30,14 @@ export default function HowWeMakeScreen() {
                 <View style={styles.stepNumber}>
                   <Text style={styles.stepNumberText}>{step.step}</Text>
                 </View>
-                <Text style={styles.stepTitle}>{step.title}</Text>
+                <Heading level={2} style={styles.stepTitle}>{step.title}</Heading>
               </View>
               <Text style={styles.stepDescription}>{step.description}</Text>
             </Card>
           ))}
           
           <Card style={styles.qualityCard}>
-            <Text style={styles.qualityTitle}>Quality Assurance</Text>
+            <Heading level={2} style={styles.qualityTitle}>Quality Assurance</Heading>
             <View style={styles.qualityList}>
               {howWeMakeContent.qualityAssurance.map((item, index) => (
                 <View key={index} style={styles.qualityItem}>

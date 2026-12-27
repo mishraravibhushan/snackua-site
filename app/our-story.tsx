@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import ourStoryContent from '../content/our-story.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -24,7 +25,7 @@ export default function OurStoryScreen() {
         <View style={styles.content}>
           {ourStoryContent.sections.map((section, index) => (
             <Card key={index} style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Heading level={2} style={styles.sectionTitle}>{section.title}</Heading>
               <Text style={styles.sectionContent}>{section.content}</Text>
             </Card>
           ))}

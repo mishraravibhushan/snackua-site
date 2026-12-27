@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, borderRadius, shadows } from '../styles/theme';
 import { useTypography } from '../styles/responsive';
+import Heading from './Heading';
 
 interface FeatureCardProps {
   icon: string;
@@ -19,7 +20,7 @@ export default function FeatureCard({ icon, title, description, style }: Feature
       <View style={styles.iconContainer}>
         <Ionicons name={icon as any} size={32} color={colors.primary} />
       </View>
-      <Text style={[type.h4, styles.title]}>{title}</Text>
+      <Heading level={3} style={[type.h4, styles.title]}>{title}</Heading>
       <Text style={[type.body, styles.description]}>{description}</Text>
     </View>
   );

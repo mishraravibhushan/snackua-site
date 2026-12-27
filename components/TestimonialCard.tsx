@@ -30,7 +30,7 @@ export default function TestimonialCard({ name, location, text, rating, image }:
     <View style={styles.container}>
       <View style={styles.header}>
         {hasImage ? (
-          <Image source={{ uri: image }} style={styles.avatar} />
+          <Image source={{ uri: image }} style={styles.avatar} accessibilityLabel={`Photo of ${name}`} />
         ) : (
           <PlaceholderImage
             width={50}

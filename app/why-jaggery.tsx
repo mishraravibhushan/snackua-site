@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import whyJaggeryContent from '../content/why-jaggery.json';
 import { colors, spacing, typography } from '../styles/theme';
 
@@ -25,13 +26,13 @@ export default function WhyJaggeryScreen() {
         <View style={styles.content}>
           {whyJaggeryContent.sections.map((section, index) => (
             <Card key={index} style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Heading level={2} style={styles.sectionTitle}>{section.title}</Heading>
               <Text style={styles.sectionContent}>{section.content}</Text>
             </Card>
           ))}
           
           <Card style={styles.benefitsCard}>
-            <Text style={styles.benefitsTitle}>Health Benefits of Palm Jaggery</Text>
+            <Heading level={2} style={styles.benefitsTitle}>Health Benefits of Palm Jaggery</Heading>
             {whyJaggeryContent.benefits.map((benefit, index) => (
               <View key={index} style={styles.benefitItem}>
                 <Ionicons name="checkmark-circle" size={20} color={colors.success} />

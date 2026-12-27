@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, borderRadius, shadows } from '../styles/theme';
 import { useTypography } from '../styles/responsive';
+import Heading from './Heading';
 
 interface NutritionCardProps {
   icon: string;
@@ -20,7 +21,7 @@ export default function NutritionCard({ icon, title, value, description, style }
       <View style={styles.iconContainer}>
         <Ionicons name={icon as any} size={24} color={colors.primary} />
       </View>
-      <Text style={[type.h4, styles.title]}>{title}</Text>
+      <Heading level={3} style={[type.h4, styles.title]}>{title}</Heading>
       <Text style={[type.h3, styles.value]}>{value}</Text>
       <Text style={[type.bodySmall, styles.description]}>{description}</Text>
     </View>

@@ -16,6 +16,7 @@ import FeatureCard from '../components/FeatureCard';
 import TestimonialCard from '../components/TestimonialCard';
 import ProcessStep from '../components/ProcessStep';
 import NutritionCard from '../components/NutritionCard';
+import Heading from '../components/Heading';
 
 export default function HomeScreen() {
   const type = useTypography();
@@ -48,7 +49,7 @@ export default function HomeScreen() {
 
         {/* Features Section */}
         <View style={styles.section}>
-          <Text style={[type.h2, styles.sectionTitle]}>Why choose Snackua?</Text>
+          <Heading level={2} style={[type.h2, styles.sectionTitle]}>Why choose Snackua?</Heading>
           <View style={styles.featuresGrid}>
             {homeContent.features.map((feature, index) => (
               <FeatureCard
@@ -64,7 +65,7 @@ export default function HomeScreen() {
 
         {/* Process Section */}
         <View style={styles.section}>
-          <Text style={[type.h2, styles.sectionTitle]}>How We Make Our Cookies</Text>
+          <Heading level={2} style={[type.h2, styles.sectionTitle]}>How We Make Our Cookies</Heading>
           <View style={styles.processContainer}>
             {homeContent.process.map((step, index) => (
               <ProcessStep
@@ -81,7 +82,7 @@ export default function HomeScreen() {
 
         {/* Nutrition Section */}
         <View style={styles.section}>
-          <Text style={[type.h2, styles.sectionTitle]}>{homeContent.nutrition.title}</Text>
+          <Heading level={2} style={[type.h2, styles.sectionTitle]}>{homeContent.nutrition.title}</Heading>
           <View style={styles.nutritionGrid}>
             {homeContent.nutrition.highlights.map((highlight, index) => (
               <NutritionCard
@@ -98,7 +99,7 @@ export default function HomeScreen() {
 
         {/* Testimonials Section */}
         <View style={styles.section}>
-          <Text style={[type.h2, styles.sectionTitle]}>What Our Customers Say</Text>
+          <Heading level={2} style={[type.h2, styles.sectionTitle]}>What Our Customers Say</Heading>
           <View style={styles.testimonialsContainer}>
             {homeContent.testimonials.map((testimonial, index) => (
               <TestimonialCard
@@ -115,7 +116,7 @@ export default function HomeScreen() {
 
         {/* Navigation Cards */}
         <View style={styles.section}>
-          <Text style={[type.h2, styles.sectionTitle]}>Explore More</Text>
+          <Heading level={2} style={[type.h2, styles.sectionTitle]}>Explore More</Heading>
           <View style={styles.navigationContainer}>
             <Link href="/our-story" style={[styles.navCard, { width: navWidth }]}>
               <View style={styles.card}>
@@ -153,7 +154,7 @@ export default function HomeScreen() {
 
         {/* CTA Section */}
         <View style={styles.ctaSection}>
-          <Text style={[type.h2, styles.ctaTitle]}>{homeContent.cta.title}</Text>
+          <Heading level={2} style={[type.h2, styles.ctaTitle]}>{homeContent.cta.title}</Heading>
           <Text style={[type.lead, styles.ctaDescription]}>{homeContent.cta.description}</Text>
           <Pressable
             style={({ pressed }) => [styles.ctaButton, pressed && styles.ctaButtonPressed]}

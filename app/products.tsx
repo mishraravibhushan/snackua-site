@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
+import Heading from '../components/Heading';
 import CTAButton from '../components/CTAButton';
 import PlaceholderImage from '../components/PlaceholderImage';
 import productsContent from '../content/products.json';
@@ -44,7 +45,7 @@ export default function ProductsScreen() {
                         backgroundColor={colors.background}
                       />
                     ) : (
-                      <Image source={{ uri: product.image }} style={styles.mainImage} />
+                      <Image source={{ uri: product.image }} style={styles.mainImage} accessibilityLabel={product.name} />
                     )}
                   </View>
                 )}
@@ -59,14 +60,14 @@ export default function ProductsScreen() {
                         backgroundColor={colors.background}
                       />
                     ) : (
-                      <Image source={{ uri: product.closeupImage }} style={styles.closeupImage} />
+                      <Image source={{ uri: product.closeupImage }} style={styles.closeupImage} accessibilityLabel={`${product.name}, close-up`} />
                     )}
                   </View>
                 )}
               </View>
 
               <View style={styles.productHeader}>
-                <Text style={styles.productName}>{product.name}</Text>
+                <Heading level={2} style={styles.productName}>{product.name}</Heading>
                 <Text style={styles.productPrice}>{product.price}</Text>
               </View>
               
@@ -86,7 +87,7 @@ export default function ProductsScreen() {
               </View>
               
               <View style={styles.nutritionSection}>
-                <Text style={styles.sectionTitle}>Nutrition (per 100g)</Text>
+                <Heading level={3} style={styles.sectionTitle}>Nutrition (per 100g)</Heading>
                 <View style={styles.nutritionGrid}>
                   {Object.entries(product.nutrition.per100g).map(([key, value]) => (
                     <View key={key} style={styles.nutritionItem}>
