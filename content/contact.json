@@ -23,10 +23,9 @@
   },
   "address": {
     "company": "Snackua Foods",
-    "street": "123 Health Street",
-    "city": "Mumbai",
-    "state": "Maharashtra",
-    "pincode": "400001",
+    "street": "Sarjapur Main Road",
+    "city": "Bengaluru",
+    "state": "Karnataka",
     "country": "India"
   }
 }
