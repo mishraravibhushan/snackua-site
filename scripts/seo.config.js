@@ -30,7 +30,7 @@ const SOCIAL = [
 
 // Google Analytics 4 Measurement ID, e.g. 'G-XXXXXXXXXX'.
 // Admin -> Data streams -> your web stream -> "Measurement ID".
-const GA4_ID = '';
+const GA4_ID = 'G-V5DQW9FF2L';
 
 // Google Search Console HTML-tag verification token: the value inside
 // content="..." of the <meta> tag Search Console gives you (NOT the whole tag).
