@@ -51,7 +51,7 @@ const ROUTES = [
     file: 'index.html',
     title: 'Snackua | Baked Thekua Cookies, Made in Bengaluru',
     description:
-      'The thekua you grew up on, baked instead of fried. Made with ghee, palm jaggery and whole wheat atta — no maida, no refined oil. Box of 8, delivered across Bengaluru.',
+      'The thekua you grew up on, baked instead of fried. Made with ghee, palm jaggery and whole wheat atta — no maida, no refined oil. Box of 8, delivered across India.',
     breadcrumb: 'Home',
     priority: '1.0',
     schema: ['organization', 'website', 'product'],
