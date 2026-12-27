@@ -229,6 +229,40 @@ function preloadTags(route) {
   return [`<link rel="preload" as="image" href="${href}" fetchpriority="high" />`];
 }
 
+// Paint the homepage hero before the ~1.7 MB JS bundle boots. The visible hero
+// is just the banner image (the wordmark and product shot are baked into it;
+// the heading is screen-reader-only), so we reproduce its exact CSS background
+// in a static element. It is position:fixed to the top of the viewport so the
+// root's flex layout cannot stretch it, and it sits inside #root — React clears
+// #root on mount and replaces it with the live hero, which uses the same image
+// and the same CSS, so the handoff is seamless. The url() is root-relative, so
+// fingerprintImageUrls() stamps it with the same ?v= hash as the preload and as
+// the bundle's own reference, and all three dedupe into one fetch. The media
+// query matches breakpoints.desktop (1024). Homepage only.
+function staticHeroCss(route) {
+  if (route.path !== '/') return '';
+  const img = seo.DEFAULT_OG_IMAGE.replace(seo.SITE_URL, '');
+  return `<style id="ssr-hero-css">
+      html, body { background: #F5F1E8; }
+      #ssr-hero {
+        position: fixed; top: 0; left: 0; width: 100%; z-index: 0;
+        aspect-ratio: 1920 / 1080;
+        background-image: url(${img}), linear-gradient(rgb(225, 192, 151) 0%, rgb(225, 192, 151) 30%, rgb(212, 174, 123) 70%, rgb(212, 174, 123) 100%);
+        background-size: 100% auto, 100% 100%;
+        background-position: center top, center;
+        background-repeat: no-repeat, no-repeat;
+      }
+      @media (min-width: 1024px) {
+        #ssr-hero { aspect-ratio: auto; min-height: 560px; background-position: center center, center; }
+      }
+    </style>`;
+}
+
+function staticHeroBody(route) {
+  if (route.path !== '/') return '';
+  return `<div id="ssr-hero" aria-hidden="true"></div>`;
+}
+
 function metaTagsFor(route) {
   const url = urlFor(route);
   const image = route.ogImage || seo.DEFAULT_OG_IMAGE;
@@ -270,6 +304,7 @@ function renderPage(shell, route) {
   const block = [
     SEO_MARKER,
     ...preloadTags(route),
+    staticHeroCss(route),
     verificationTag(),
     ...metaTagsFor(route),
     analyticsTag(),
@@ -278,7 +313,16 @@ function renderPage(shell, route) {
     .filter(Boolean)
     .join('\n    ');
 
-  return html.replace('</head>', `  ${block}\n  </head>`);
+  html = html.replace('</head>', `  ${block}\n  </head>`);
+
+  // Seed #root with the static hero so the banner paints during HTML parse,
+  // not after the bundle boots. React clears #root on mount and takes over.
+  const heroBody = staticHeroBody(route);
+  if (heroBody) {
+    html = html.replace('<div id="root"></div>', `<div id="root">${heroBody}</div>`);
+  }
+
+  return html;
 }
 
 function generatePages(distDir) {
