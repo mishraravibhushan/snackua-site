@@ -22,6 +22,16 @@ const SOCIAL = [
   'https://www.facebook.com/snackua.co/',
 ];
 
+// Business location. Locality only, by design — Snackua is home-based in
+// Bengaluru and delivers pan-India, so no street address is published. This
+// feeds the LocalBusiness structured data (addressLocality + areaServed).
+const LOCATION = {
+  locality: 'Bengaluru',
+  region: 'Karnataka',
+  country: 'IN',
+  areaServed: 'India',
+};
+
 // ---------------------------------------------------------------------------
 // Analytics & verification. Both are OFF while blank: nothing loads, no request
 // is made, so the site is safe to deploy in either state. See SEO_SETUP.md for
@@ -42,7 +52,7 @@ const GSC_VERIFICATION = 'mczDyNVlOMm7_Q9bpCSOWvfd-OFrwxfnJgGqOcwExvg';
 // no trailing slash and no redirect.
 //
 // schema: which structured-data blocks to embed. Builders live in copy-assets.js
-//   organization | website | product | faq | breadcrumb
+//   organization | website | product | faq | breadcrumb | localBusiness
 // ---------------------------------------------------------------------------
 
 const ROUTES = [
@@ -54,7 +64,7 @@ const ROUTES = [
       'The thekua you grew up on, baked instead of fried. Made with ghee, palm jaggery and whole wheat atta — no maida, no refined oil. Box of 8, delivered across India.',
     breadcrumb: 'Home',
     priority: '1.0',
-    schema: ['organization', 'website', 'product'],
+    schema: ['organization', 'localBusiness', 'website', 'product'],
   },
   {
     path: '/products',
@@ -135,7 +145,7 @@ const ROUTES = [
       'Order Snackua baked thekua cookies on WhatsApp. Get in touch for pricing, bulk orders and delivery.',
     breadcrumb: 'Contact',
     priority: '0.8',
-    schema: ['breadcrumb'],
+    schema: ['localBusiness', 'breadcrumb'],
   },
   {
     path: '/policies',
@@ -156,6 +166,7 @@ module.exports = {
   LOGO,
   WHATSAPP_PHONE,
   SOCIAL,
+  LOCATION,
   GA4_ID,
   GSC_VERIFICATION,
   ROUTES,
