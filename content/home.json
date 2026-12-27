@@ -24,29 +24,7 @@
       "description": "Time-tested recipe passed down through generations"
     }
   ],
-  "testimonials": [
-    {
-      "name": "Priya Sharma",
-      "location": "Mumbai",
-      "text": "Finally, cookies that taste amazing and are actually good for you! My kids love them and I feel good about giving them these healthy treats.",
-      "rating": 5,
-      "image": "/images/testimonial-1.jpg"
-    },
-    {
-      "name": "Rajesh Kumar",
-      "location": "Delhi",
-      "text": "The perfect balance of tradition and health. These cookies remind me of my grandmother's recipe but with modern health benefits.",
-      "rating": 5,
-      "image": "/images/testimonial-2.jpg"
-    },
-    {
-      "name": "Anita Patel",
-      "location": "Bangalore",
-      "text": "As a nutritionist, I highly recommend Snackua cookies. They're made with natural ingredients and taste absolutely delicious.",
-      "rating": 5,
-      "image": "/images/testimonial-3.jpg"
-    }
-  ],
+  "testimonials": [],
   "process": [
     {
       "step": 1,
