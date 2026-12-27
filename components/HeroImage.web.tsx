@@ -234,6 +234,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     ...typography.button,
+    color: colors.white,
     marginLeft: spacing.sm,
   },
 });
