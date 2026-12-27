@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { colors, typography, spacing, borderRadius, shadows } from '../styles/theme';
 import PlaceholderImage from './PlaceholderImage';
+import Heading from './Heading';
 
 interface ProcessStepProps {
   step: number;
@@ -24,7 +25,7 @@ export default function ProcessStep({ step, title, description, image, isLast = 
       </View>
       <View style={styles.content}>
         {hasImage ? (
-          <Image source={{ uri: image }} style={styles.image} />
+          <Image source={{ uri: image }} style={styles.image} accessibilityLabel={title} />
         ) : (
           <PlaceholderImage
             width={250}
@@ -34,7 +35,7 @@ export default function ProcessStep({ step, title, description, image, isLast = 
             backgroundColor={colors.background}
           />
         )}
-        <Text style={styles.title}>{title}</Text>
+        <Heading level={3} style={styles.title}>{title}</Heading>
         <Text style={styles.description}>{description}</Text>
       </View>
     </View>

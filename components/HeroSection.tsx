@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, spacing } from '../styles/theme';
 import { useTypography } from '../styles/responsive';
+import Heading from './Heading';
 
 interface HeroSectionProps {
   title: string;
@@ -21,7 +22,7 @@ export default function HeroSection({
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={[type.h1, styles.title]}>{title}</Text>
+        <Heading level={1} style={[type.h1, styles.title]}>{title}</Heading>
         {subtitle && <Text style={[type.h3, styles.subtitle]}>{subtitle}</Text>}
         {description && <Text style={[type.body, styles.description]}>{description}</Text>}
         {children}

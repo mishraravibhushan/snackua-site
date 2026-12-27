@@ -6,6 +6,7 @@ import AppBar from '../components/AppBar';
 import Card from '../components/Card';
 import HeroSection from '../components/HeroSection';
 import CTAButton from '../components/CTAButton';
+import Heading from '../components/Heading';
 import contactContent from '../content/contact.json';
 import { colors, spacing, typography, minTouchTarget } from '../styles/theme';
 import { trackPixelEvent } from '../utils/metaPixel';
@@ -79,7 +80,7 @@ export default function ContactScreen() {
           <Card style={styles.ctaCard}>
             <View style={styles.ctaHeader}>
               <Ionicons name="logo-whatsapp" size={32} color={colors.whatsapp} />
-              <Text style={styles.ctaTitle}>Order on WhatsApp</Text>
+              <Heading level={2} style={styles.ctaTitle}>Order on WhatsApp</Heading>
             </View>
             <Text style={styles.ctaDescription}>
               Get in touch with us directly for orders, inquiries, or any questions.
@@ -96,7 +97,7 @@ export default function ContactScreen() {
 
           {/* Contact Information */}
           <Card style={styles.infoCard}>
-            <Text style={styles.sectionTitle}>Contact Information</Text>
+            <Heading level={2} style={styles.sectionTitle}>Contact Information</Heading>
             
             <View style={styles.contactItem}>
               <Ionicons name="mail" size={20} color={colors.primary} />
@@ -118,7 +119,7 @@ export default function ContactScreen() {
 
           {/* Social Media */}
           <Card style={styles.socialCard}>
-            <Text style={styles.sectionTitle}>Follow Us</Text>
+            <Heading level={2} style={styles.sectionTitle}>Follow Us</Heading>
             <View style={styles.socialLinks}>
               <Pressable
                 style={({ pressed }) => [styles.socialItem, pressed && styles.pressed]}
@@ -144,7 +145,7 @@ export default function ContactScreen() {
 
           {/* Business Hours */}
           <Card style={styles.hoursCard}>
-            <Text style={styles.sectionTitle}>Business Hours</Text>
+            <Heading level={2} style={styles.sectionTitle}>Business Hours</Heading>
             <View style={styles.hoursItem}>
               <Text style={styles.hoursLabel}>Weekdays:</Text>
               <Text style={styles.hoursValue}>{contactContent.businessHours.weekdays}</Text>
@@ -160,7 +161,7 @@ export default function ContactScreen() {
 
           {/* Delivery Info */}
           <Card style={styles.deliveryCard}>
-            <Text style={styles.sectionTitle}>Delivery Information</Text>
+            <Heading level={2} style={styles.sectionTitle}>Delivery Information</Heading>
             <View style={styles.deliveryItem}>
               <Text style={styles.deliveryLabel}>Areas:</Text>
               <Text style={styles.deliveryValue}>{contactContent.deliveryInfo.areas}</Text>
