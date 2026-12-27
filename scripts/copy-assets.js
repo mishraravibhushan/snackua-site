@@ -132,6 +132,30 @@ function productLd() {
   };
 }
 
+function localBusinessLd() {
+  const loc = seo.LOCATION;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: seo.SITE_NAME,
+    url: `${seo.SITE_URL}/`,
+    image: seo.DEFAULT_OG_IMAGE,
+    logo: seo.LOGO,
+    description:
+      'Baked thekua cookies from Bengaluru, delivered across India — whole wheat atta, desi ghee and palm jaggery, no maida or refined oil.',
+    telephone: seo.WHATSAPP_PHONE,
+    priceRange: '₹₹',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: loc.locality,
+      addressRegion: loc.region,
+      addressCountry: loc.country,
+    },
+    areaServed: { '@type': 'Country', name: loc.areaServed },
+    sameAs: seo.SOCIAL,
+  };
+}
+
 function faqLd() {
   return {
     '@context': 'https://schema.org',
@@ -161,6 +185,7 @@ function breadcrumbLd(route) {
 
 const SCHEMA_BUILDERS = {
   organization: organizationLd,
+  localBusiness: localBusinessLd,
   website: websiteLd,
   product: productLd,
   faq: faqLd,
