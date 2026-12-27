@@ -34,7 +34,7 @@ const GA4_ID = '';
 
 // Google Search Console HTML-tag verification token: the value inside
 // content="..." of the <meta> tag Search Console gives you (NOT the whole tag).
-const GSC_VERIFICATION = '';
+const GSC_VERIFICATION = 'mczDyNVlOMm7_Q9bpCSOWvfd-OFrwxfnJgGqOcwExvg';
 
 // ---------------------------------------------------------------------------
 // Pages. `file` is the path written under dist/. GitHub Pages serves
