@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Linking, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Linking, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -131,6 +131,23 @@ export default function HomeScreen() {
                 <Text style={styles.cardDescription}>The sweet truth</Text>
               </View>
             </Link>
+
+            {/* The blog lives at /blog as standalone static pages (not an
+                expo-router route), so this is a plain RN-Web anchor: it renders
+                a real, crawlable <a href="/blog"> and does a full-page
+                navigation, rather than expo-router's client-side routing (which
+                has no /blog route and would 404). */}
+            <View
+              {...(Platform.OS === 'web' ? ({ href: '/blog' } as any) : {})}
+              accessibilityRole="link"
+              style={[styles.navCard, { width: navWidth }]}
+            >
+              <View style={styles.card}>
+                <Ionicons name="newspaper-outline" size={32} color={colors.primary} />
+                <Text style={styles.cardTitle}>Blog</Text>
+                <Text style={styles.cardDescription}>Thekua, Chhath & eating well</Text>
+              </View>
+            </View>
           </View>
         </View>
 
