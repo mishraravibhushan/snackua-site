@@ -227,7 +227,7 @@ function verificationTag() {
 function preloadTags(route) {
   if (route.path !== '/') return [];
   // The hero's above-the-fold image is the product shot in the right column.
-  return [`<link rel="preload" as="image" href="/images/products/product-hero.jpg" fetchpriority="high" />`];
+  return [`<link rel="preload" as="image" href="/images/products/cookie-hero.jpg" fetchpriority="high" />`];
 }
 
 // Paint a correct, lightweight hero before the ~1.7 MB JS bundle boots. The new

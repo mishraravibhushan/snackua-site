@@ -119,10 +119,10 @@ export default function HomeScreen() {
               <View style={[styles.heroRight, isDesktop && { flex: 1 }]}>
                 <View style={styles.shot}>
                   <Image
-                    source={{ uri: '/images/products/product-hero.jpg' }}
+                    source={{ uri: '/images/products/cookie-hero.jpg' }}
                     style={styles.shotImg}
                     resizeMode="cover"
-                    accessibilityLabel="A baked Snackua thekua"
+                    accessibilityLabel="A baked Snackua thekua beside chunks of palm jaggery"
                   />
                 </View>
               </View>
@@ -355,8 +355,8 @@ const styles = StyleSheet.create({
   ghostBtn: { borderWidth: 1.5, borderColor: colors.ink, color: colors.ink, paddingHorizontal: 22, paddingVertical: 13, borderRadius: borderRadius.pill, fontFamily: fonts.body, fontWeight: '600', fontSize: 15, textAlign: 'center' },
   trust: { fontFamily: fonts.body, color: colors.text.secondary, fontSize: 14 },
   heroRight: { width: '100%', alignItems: 'center', position: 'relative' },
-  shot: { width: '100%', aspectRatio: 1, borderRadius: 28, backgroundColor: colors.khoa, overflow: 'hidden' },
-  shotImg: { width: '100%', height: '100%' },
+  shot: { width: '100%', aspectRatio: 1, borderRadius: 28, backgroundColor: '#ECDBC4', overflow: 'hidden' },
+  shotImg: { width: '100%', height: '100%', resizeMode: 'cover' },
   stamp: { position: 'absolute', right: -6, bottom: -14, width: 96, height: 96, borderRadius: 48, backgroundColor: colors.marigold, color: colors.ink, fontFamily: fonts.dev, fontSize: 34, textAlign: 'center', lineHeight: 96, ...shadows.md },
 
   // Honest label
