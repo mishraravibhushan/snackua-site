@@ -154,7 +154,7 @@ function verification() {
 }
 
 const STYLES = `
-  :root{--ink:#241A12;--paper:#FAF6EE;--jaggery:#9A6B3C;--marigold:#C2A063;--espresso:#211710;--khoa:#F1E9D9;--muted:#6E6153;--line:#E8DFCE;--surface:#FFFFFF;--head:'Fraunces','Playfair Display',Georgia,serif;--body:'General Sans','Poppins',system-ui,sans-serif;--mono:'General Sans','Poppins',system-ui,sans-serif;--dev:'Fraunces',Georgia,serif}
+  :root{--ink:#241A12;--paper:#FAF6EE;--jaggery:#8A5E31;--marigold:#C2A063;--espresso:#211710;--khoa:#F1E9D9;--muted:#6E6153;--line:#E8DFCE;--surface:#FFFFFF;--head:'Fraunces','Playfair Display',Georgia,serif;--body:'General Sans','Poppins',system-ui,sans-serif;--mono:'General Sans','Poppins',system-ui,sans-serif;--dev:'Fraunces',Georgia,serif}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}

@@ -9,7 +9,7 @@ const web = Platform.OS === 'web';
 // the legacy keys (primary, secondary, accent, …) are mapped onto them so the
 // rest of the site re-skins without edits.
 export const colors = {
-  primary: '#9A6B3C',        // Bronze — the single restrained warm accent
+  primary: '#8A5E31',        // Bronze — the single restrained warm accent (AA on ivory)
   secondary: '#C2A063',      // Antique gold — fine highlights, small accents
   accent: '#5E4A2E',         // Deep bronze — quiet tertiary
   background: '#FAF6EE',     // Warm ivory — the default ground
@@ -20,7 +20,7 @@ export const colors = {
   // Named brand tones — prefer these in new components.
   ink: '#241A12',            // Warm near-black: headlines, body, dark buttons
   paper: '#FAF6EE',          // Warm ivory ground
-  jaggery: '#9A6B3C',        // Bronze — signature accent
+  jaggery: '#8A5E31',        // Bronze — signature accent (AA on ivory)
   marigold: '#C2A063',       // Antique gold — fine accents
   sindoor: '#8C4A33',        // Muted terracotta (sparing)
   espresso: '#211710',       // Dark immersive bands
@@ -42,7 +42,7 @@ export const colors = {
 
   // Kept for any remaining consumers; the redesign avoids gradients.
   gradient: {
-    primary: ['#9A6B3C', '#C2A063'],
+    primary: ['#8A5E31', '#C2A063'],
     secondary: ['#FAF6EE', '#F1E9D9'],
     hero: ['rgba(36, 26, 18, 0)', 'rgba(36, 26, 18, 0)'],
   },
