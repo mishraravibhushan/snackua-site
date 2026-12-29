@@ -240,7 +240,7 @@ function staticHeroCss(route) {
   if (route.path !== '/') return '';
   return `<style id="ssr-hero-css">
       #ssr-hero { max-width: 1180px; margin: 0 auto; padding: 72px 24px 48px; box-sizing: border-box; }
-      #ssr-hero .ssr-eyebrow { font-family: 'General Sans', system-ui, sans-serif; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: #9A6B3C; margin: 0 0 18px; }
+      #ssr-hero .ssr-eyebrow { font-family: 'General Sans', system-ui, sans-serif; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: #8A5E31; margin: 0 0 18px; }
       #ssr-hero h1 { font-family: 'Fraunces','Playfair Display',Georgia,serif; font-weight: 600; font-size: 60px; line-height: 1.04; letter-spacing: -0.5px; color: #241A12; margin: 0 0 20px; max-width: 13ch; }
       #ssr-hero p { font-family: 'General Sans','Poppins',system-ui,sans-serif; font-size: 19px; line-height: 1.5; color: #6B5D4F; max-width: 440px; margin: 0; }
       @media (max-width: 767px) { #ssr-hero { padding: 40px 20px 28px; } #ssr-hero h1 { font-size: 38px; } }

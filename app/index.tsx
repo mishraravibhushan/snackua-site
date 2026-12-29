@@ -362,10 +362,10 @@ const styles = StyleSheet.create({
   // Honest label
   khoaBand: { backgroundColor: colors.khoa, paddingVertical: spacing.huge },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: spacing.md },
-  pill: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: borderRadius.pill, paddingHorizontal: 16, paddingVertical: 10 },
-  pillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.ink, letterSpacing: 1, textTransform: 'uppercase' },
-  pillFill: { backgroundColor: colors.ink, borderColor: colors.ink },
-  pillFillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.paper, letterSpacing: 1, textTransform: 'uppercase' },
+  pill: { borderWidth: 1, borderColor: colors.text.light, borderRadius: borderRadius.pill, paddingHorizontal: 16, paddingVertical: 10 },
+  pillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.text.secondary, letterSpacing: 1, textTransform: 'uppercase' },
+  pillFill: { backgroundColor: 'transparent', borderColor: colors.ink, borderWidth: 1.5 },
+  pillFillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.ink, letterSpacing: 1, textTransform: 'uppercase' },
 
   // Baked not fried + stats
   paperBand: { backgroundColor: colors.paper, paddingVertical: spacing.huge },

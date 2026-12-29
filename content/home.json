@@ -28,32 +28,32 @@
   "process": [
     {
       "step": 1,
-      "title": "Select Ingredients",
-      "description": "We carefully select the finest whole wheat flour, palm jaggery, and fresh natural ingredients",
+      "title": "Six honest ingredients",
+      "description": "Atta, palm jaggery, desi ghee, besan, dry coconut and saunf. Nothing you can't pronounce, nothing you don't need.",
       "image": "/images/process/process-1.jpg"
     },
     {
       "step": 2,
-      "title": "Traditional Mixing",
-      "description": "Our family recipe is mixed using traditional methods to preserve the authentic taste",
+      "title": "Mixed by hand",
+      "description": "The dough is worked by hand, the way thekua has always been made for Chhath.",
       "image": "/images/process/process-2.jpg"
     },
     {
       "step": 3,
-      "title": "Hand-crafted Baking",
-      "description": "Each cookie is hand-shaped and baked to perfection in our traditional oven",
+      "title": "Baked, never fried",
+      "description": "Shaped and baked till golden — the same nutty, jaggery-deep crunch, with a fraction of the oil frying adds.",
       "image": "/images/process/process-3.jpg"
     },
     {
       "step": 4,
-      "title": "Fresh Packaging",
-      "description": "Cookies are packed fresh and delivered to maintain their crispness and flavor",
+      "title": "Sealed fresh",
+      "description": "Sealed fresh so it travels well and arrives crisp, anywhere in India.",
       "image": "/images/process/process-4.jpg"
     },
     {
       "step": 5,
-      "title": "Quality Check",
-      "description": "Every batch undergoes rigorous quality testing to ensure perfect taste and texture",
+      "title": "Tasted, then shipped",
+      "description": "We taste every batch before it leaves the kitchen. If the texture isn't right, it doesn't ship.",
       "image": "/images/process/process-5.jpg"
     }
   ],
