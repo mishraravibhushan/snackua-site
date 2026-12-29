@@ -28,7 +28,7 @@ The classic recipe is short, which is exactly the point:
 - **Ghee** — rubbed into the flour, it makes thekua *khasta*: crisp and short rather than hard.
 - **A little spice** — fennel (saunf) or cardamom, and often a handful of grated dry coconut.
 
-That's essentially it. You can see the exact, honest list we use on our [ingredients page](/ingredients) — no preservatives, no palm oil, no colours.
+That's essentially it. You can see the exact, honest list we use on our [ingredients page](/ingredients) — no artificial preservatives, no palm oil, no colours.
 
 ## Where does thekua come from?
 
