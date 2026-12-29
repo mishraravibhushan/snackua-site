@@ -12,10 +12,10 @@ import { trackPixelEvent } from '../utils/metaPixel';
 
 const web = Platform.OS === 'web';
 
-// The six real ingredients, shortened for the pills. Honest: the product has
-// more than the "atta · ghee · jaggery" shorthand, so we show all six.
+// The six headline ingredients, shortened for the pills. The pack lists a few
+// baking basics too — the "full list is on every pack" note sits below them.
 const INGREDIENTS = ingredientsContent.ingredients.map((i) => i.name);
-const FREE_FROM = ['No maida', 'No refined oil', 'No vanaspati', 'No preservatives'];
+const FREE_FROM = ['No maida', 'No refined oil', 'Eggless', 'No artificial preservatives'];
 
 // A short mono eyebrow label.
 function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
@@ -55,7 +55,7 @@ export default function HomeScreen() {
 
   const navCards = [
     { href: '/our-story', icon: 'book-outline', title: 'Our story', desc: 'Heritage, re-baked' },
-    { href: '/ingredients', icon: 'leaf-outline', title: 'Ingredients', desc: 'All six, in the open' },
+    { href: '/ingredients', icon: 'leaf-outline', title: 'Ingredients', desc: 'The full, honest list' },
     { href: '/products', icon: 'cube-outline', title: 'Products', desc: 'The thekua, boxed' },
     { href: '/why-jaggery', icon: 'heart-outline', title: 'Why palm jaggery', desc: 'The sweet truth' },
   ];
@@ -113,7 +113,7 @@ export default function HomeScreen() {
                   <Link href="/our-story" style={styles.ghostBtn}>Read our story</Link>
                 </View>
                 <Text style={styles.trust}>
-                  <Text style={{ color: colors.ink, fontWeight: '600' }}>Pan-India delivery.</Text> No preservatives, ever.
+                  <Text style={{ color: colors.ink, fontWeight: '600' }}>Pan-India delivery.</Text> No artificial preservatives, ever.
                 </Text>
               </View>
               <View style={[styles.heroRight, isDesktop && { flex: 1 }]}>
@@ -135,7 +135,7 @@ export default function HomeScreen() {
           <View style={styles.inner}>
             <Eyebrow>Nothing to hide</Eyebrow>
             <Text style={[type.h2, styles.bandTitle]}>
-              Six ingredients.{'\n'}
+              Real ingredients.{'\n'}
               <Text style={{ color: colors.jaggery }}>Nothing you can't pronounce.</Text>
             </Text>
             <View style={styles.pills}>
@@ -145,6 +145,7 @@ export default function HomeScreen() {
                 </View>
               ))}
             </View>
+            <Text style={styles.pillsNote}>Plus a few baking basics — the full list is on every pack.</Text>
             <View style={styles.pills}>
               {FREE_FROM.map((claim) => (
                 <View key={claim} style={styles.pill}>
@@ -195,6 +196,35 @@ export default function HomeScreen() {
                   <Text style={styles.stepDesc}>{step.description}</Text>
                 </View>
               ))}
+            </View>
+          </View>
+        </View>
+
+        {/* Real pack — made here, delivered everywhere */}
+        <View style={styles.paperBand}>
+          <View style={styles.inner}>
+            <View style={[styles.splitRow, { flexDirection: isDesktop ? 'row' : 'column', alignItems: 'center' }]}>
+              <View style={[styles.packShot, isDesktop && { flex: 1, marginRight: spacing.xxl }]}>
+                <Image
+                  source={{ uri: '/images/products/product-package.jpg' }}
+                  style={styles.shotImg}
+                  resizeMode="cover"
+                  accessibilityLabel="A Snackua pouch out on the road, headed across India"
+                />
+              </View>
+              <View style={[styles.splitLeft, isDesktop && { flex: 1 }]}>
+                <Eyebrow>Made here, sent everywhere</Eyebrow>
+                <Text style={[type.h2, styles.bandTitle]}>
+                  Baked fresh in Bengaluru.{'\n'}<Text style={{ color: colors.jaggery }}>Delivered across India.</Text>
+                </Text>
+                <Text style={[type.body, styles.bodyDim]}>
+                  Baked in Bengaluru, then sealed and shipped pan-India — so a taste of Bihar reaches you
+                  wherever you are.
+                </Text>
+                <View style={{ marginTop: spacing.lg }}>
+                  <WhatsAppButton label="Order on WhatsApp" onPress={handleWhatsAppPress} />
+                </View>
+              </View>
             </View>
           </View>
         </View>
@@ -357,6 +387,7 @@ const styles = StyleSheet.create({
   heroRight: { width: '100%', alignItems: 'center', position: 'relative' },
   shot: { width: '100%', aspectRatio: 1, borderRadius: 28, backgroundColor: '#ECDBC4', overflow: 'hidden' },
   shotImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  packShot: { width: '100%', aspectRatio: 1.35, borderRadius: 28, backgroundColor: '#ECDBC4', overflow: 'hidden' },
   stamp: { position: 'absolute', right: -6, bottom: -14, width: 96, height: 96, borderRadius: 48, backgroundColor: colors.marigold, color: colors.ink, fontFamily: fonts.dev, fontSize: 34, textAlign: 'center', lineHeight: 96, ...shadows.md },
 
   // Honest label
@@ -366,6 +397,7 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.text.secondary, letterSpacing: 1, textTransform: 'uppercase' },
   pillFill: { backgroundColor: 'transparent', borderColor: colors.ink, borderWidth: 1.5 },
   pillFillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.ink, letterSpacing: 1, textTransform: 'uppercase' },
+  pillsNote: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text.light, marginTop: spacing.md },
 
   // Baked not fried + stats
   paperBand: { backgroundColor: colors.paper, paddingVertical: spacing.huge },

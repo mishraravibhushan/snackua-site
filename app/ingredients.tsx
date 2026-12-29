@@ -46,6 +46,14 @@ export default function IngredientsScreen() {
               </View>
             </Card>
           ))}
+
+          {ingredientsContent.fullList ? (
+            <View style={styles.fullList}>
+              <Text style={styles.fullListTitle}>The full list, as printed on the pack</Text>
+              <Text style={styles.fullListText}>{ingredientsContent.fullList}</Text>
+              <Text style={styles.fullListNote}>{ingredientsContent.allergens}</Text>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -99,5 +107,25 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     marginLeft: spacing.xs,
     flex: 1,
+  },
+  fullList: {
+    marginTop: spacing.sm,
+    paddingTop: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  fullListTitle: {
+    ...typography.eyebrow,
+    marginBottom: spacing.sm,
+  },
+  fullListText: {
+    ...typography.body,
+    color: colors.text.secondary,
+    lineHeight: 24,
+  },
+  fullListNote: {
+    ...typography.bodySmall,
+    color: colors.text.light,
+    marginTop: spacing.sm,
   },
 });
