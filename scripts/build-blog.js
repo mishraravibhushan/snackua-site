@@ -214,7 +214,7 @@ function footer() {
   const [ig, fb] = seo.SOCIAL;
   return (
     `<footer class="site"><div class="wrap">` +
-    `<span>© ${new Date().getFullYear()} Snackua · Baked thekua, made in Bengaluru, delivered across India.</span>` +
+    `<span>© 2025 Snackua · Baked thekua, made in Bengaluru, delivered across India.</span>` +
     `<span><a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/faqs">FAQs</a> · ` +
     `<a href="${esc(ig)}" rel="noopener">Instagram</a> · <a href="${esc(fb)}" rel="noopener">Facebook</a></span>` +
     `</div></footer>`
