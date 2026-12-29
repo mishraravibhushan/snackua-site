@@ -18,13 +18,20 @@ export default function RootLayout() {
     
     // Add web-specific meta tags
     if (Platform.OS === 'web') {
-      // Add Google Fonts
+      // Brand webfonts: Clash Display + General Sans (Fontshare), IBM Plex Mono
+      // + Tiro Devanagari Hindi (Google). Playfair/Poppins fall back until these
+      // load. Injected once.
       if (!document.querySelector('link[data-snackua-fonts]')) {
-        const link = document.createElement('link');
-        link.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap';
-        link.rel = 'stylesheet';
-        link.setAttribute('data-snackua-fonts', '');
-        document.head.appendChild(link);
+        const fontshare = document.createElement('link');
+        fontshare.href = 'https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap';
+        fontshare.rel = 'stylesheet';
+        fontshare.setAttribute('data-snackua-fonts', '');
+        document.head.appendChild(fontshare);
+
+        const google = document.createElement('link');
+        google.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap';
+        google.rel = 'stylesheet';
+        document.head.appendChild(google);
       }
 
       // Title, description, Open Graph and Twitter tags used to be injected

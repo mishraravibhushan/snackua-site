@@ -1,267 +1,425 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Linking, Pressable, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Linking, Pressable, Platform, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-// Import content data
 import homeContent from '../content/home.json';
-import { colors, typography, spacing, borderRadius, shadows, minTouchTarget } from '../styles/theme';
-import { useGridItemWidth, useTypography } from '../styles/responsive';
+import ingredientsContent from '../content/ingredients.json';
+import { colors, spacing, borderRadius, shadows, minTouchTarget, fonts } from '../styles/theme';
+import { useBreakpoint, useTypography } from '../styles/responsive';
 import { trackPixelEvent } from '../utils/metaPixel';
 
-// Import components
-import HeroImage from '../components/HeroImage';
-import FeatureCard from '../components/FeatureCard';
-import ProcessStep from '../components/ProcessStep';
-import NutritionCard from '../components/NutritionCard';
-import Heading from '../components/Heading';
+const web = Platform.OS === 'web';
+
+// The six real ingredients, shortened for the pills. Honest: the product has
+// more than the "atta · ghee · jaggery" shorthand, so we show all six.
+const INGREDIENTS = ingredientsContent.ingredients.map((i) => i.name);
+const FREE_FROM = ['No maida', 'No refined oil', 'No vanaspati', 'No preservatives'];
+
+// A short mono eyebrow label.
+function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
+  return (
+    <Text style={[styles.eyebrow, onDark && { color: colors.marigold }]}>{children}</Text>
+  );
+}
+
+function WhatsAppButton({ label, onPress, variant = 'ink' }: { label: string; onPress: () => void; variant?: 'ink' | 'paper' }) {
+  const paper = variant === 'paper';
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.waBtn,
+        { backgroundColor: paper ? colors.paper : colors.ink },
+        pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
+      ]}
+    >
+      <View style={styles.waDot} />
+      <Text style={[styles.waText, { color: paper ? colors.ink : colors.paper }]}>{label}</Text>
+    </Pressable>
+  );
+}
 
 export default function HomeScreen() {
   const type = useTypography();
-  // One card per row on phones; the old layout let content-sized cards
-  // overflow the viewport and get clipped.
-  const featureWidth = useGridItemWidth({ phone: 1, tablet: 2, desktop: 3 });
-  const nutritionWidth = useGridItemWidth({ phone: 1, tablet: 2, desktop: 4 });
-  const navWidth = useGridItemWidth({ phone: 2, tablet: 2, desktop: 4 });
+  const bp = useBreakpoint();
+  const isDesktop = bp === 'desktop';
 
   const handleWhatsAppPress = () => {
-    // Ordering happens in WhatsApp, off-site, so this click is the furthest
-    // down the funnel this site can ever measure. Fired before openURL, since
-    // navigating away can cancel a pending beacon.
     trackPixelEvent('Contact', { source: 'home_cta' });
     Linking.openURL(homeContent.cta.whatsappLink);
   };
 
+  const navCards = [
+    { href: '/our-story', icon: 'book-outline', title: 'Our story', desc: 'Heritage, re-baked' },
+    { href: '/ingredients', icon: 'leaf-outline', title: 'Ingredients', desc: 'All six, in the open' },
+    { href: '/products', icon: 'cube-outline', title: 'Products', desc: 'The thekua, boxed' },
+    { href: '/why-jaggery', icon: 'heart-outline', title: 'Why palm jaggery', desc: 'The sweet truth' },
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Hero Section */}
-        <HeroImage
-          title={homeContent.hero.title}
-          subtitle={homeContent.hero.subtitle}
-          description={homeContent.hero.description}
-          ctaText={homeContent.hero.cta}
-          backgroundImage={homeContent.hero.backgroundImage}
-          onCTAPress={handleWhatsAppPress}
-        />
 
-        {/* Features Section */}
-        <View style={styles.section}>
-          <Heading level={2} style={[type.h2, styles.sectionTitle]}>Why choose Snackua?</Heading>
-          <View style={styles.featuresGrid}>
-            {homeContent.features.map((feature, index) => (
-              <FeatureCard
-                key={index}
-                icon={feature.icon}
-                title={feature.title}
-                description={feature.description}
-                style={{ width: featureWidth }}
-              />
-            ))}
+        {/* Utility bar */}
+        <View style={styles.util}>
+          <View style={styles.inner}>
+            <View style={styles.utilRow}>
+              <Text style={styles.utilText}><Text style={{ color: colors.marigold }}>●</Text>  Baked, not fried</Text>
+              <Text style={styles.utilText}>Pan-India delivery</Text>
+              {isDesktop && <Text style={styles.utilText}>Made fresh in Bengaluru</Text>}
+            </View>
           </View>
         </View>
 
-        {/* Process Section */}
-        <View style={styles.section}>
-          <Heading level={2} style={[type.h2, styles.sectionTitle]}>How We Make Our Cookies</Heading>
-          <View style={styles.processContainer}>
-            {homeContent.process.map((step, index) => (
-              <ProcessStep
-                key={index}
-                step={step.step}
-                title={step.title}
-                description={step.description}
-                image={step.image}
-                isLast={index === homeContent.process.length - 1}
-              />
-            ))}
-          </View>
-        </View>
-
-        {/* Nutrition Section */}
-        <View style={styles.section}>
-          <Heading level={2} style={[type.h2, styles.sectionTitle]}>{homeContent.nutrition.title}</Heading>
-          <View style={styles.nutritionGrid}>
-            {homeContent.nutrition.highlights.map((highlight, index) => (
-              <NutritionCard
-                key={index}
-                icon={highlight.icon}
-                title={highlight.title}
-                value={highlight.value}
-                description={highlight.description}
-                style={{ width: nutritionWidth }}
-              />
-            ))}
-          </View>
-        </View>
-
-        {/* Navigation Cards */}
-        <View style={styles.section}>
-          <Heading level={2} style={[type.h2, styles.sectionTitle]}>Explore More</Heading>
-          <View style={styles.navigationContainer}>
-            <Link href="/our-story" style={[styles.navCard, { width: navWidth }]}>
-              <View style={styles.card}>
-                <Ionicons name="book-outline" size={32} color={colors.primary} />
-                <Text style={styles.cardTitle}>Our Story</Text>
-                <Text style={styles.cardDescription}>Heritage meets modern twist</Text>
+        {/* Nav */}
+        <View style={styles.nav}>
+          <View style={styles.inner}>
+            <View style={styles.navRow}>
+              <View style={styles.brand}>
+                <Text style={styles.brandMark}>Snackua</Text>
+                {web && <Text style={styles.brandDev}>थेकुआ</Text>}
               </View>
-            </Link>
-
-            <Link href="/ingredients" style={[styles.navCard, { width: navWidth }]}>
-              <View style={styles.card}>
-                <Ionicons name="leaf-outline" size={32} color={colors.primary} />
-                <Text style={styles.cardTitle}>Ingredients</Text>
-                <Text style={styles.cardDescription}>Clean and high quality</Text>
-              </View>
-            </Link>
-
-            <Link href="/products" style={[styles.navCard, { width: navWidth }]}>
-              <View style={styles.card}>
-                <Ionicons name="cube-outline" size={32} color={colors.primary} />
-                <Text style={styles.cardTitle}>Products</Text>
-                <Text style={styles.cardDescription}>Our healthy cookies</Text>
-              </View>
-            </Link>
-
-            <Link href="/why-jaggery" style={[styles.navCard, { width: navWidth }]}>
-              <View style={styles.card}>
-                <Ionicons name="heart-outline" size={32} color={colors.primary} />
-                <Text style={styles.cardTitle}>Why Palm Jaggery</Text>
-                <Text style={styles.cardDescription}>The sweet truth</Text>
-              </View>
-            </Link>
-
-            {/* The blog lives at /blog as standalone static pages (not an
-                expo-router route), so this is a plain RN-Web anchor: it renders
-                a real, crawlable <a href="/blog"> and does a full-page
-                navigation, rather than expo-router's client-side routing (which
-                has no /blog route and would 404). */}
-            <View
-              {...(Platform.OS === 'web' ? ({ href: '/blog' } as any) : {})}
-              accessibilityRole="link"
-              style={[styles.navCard, { width: navWidth }]}
-            >
-              <View style={styles.card}>
-                <Ionicons name="newspaper-outline" size={32} color={colors.primary} />
-                <Text style={styles.cardTitle}>Blog</Text>
-                <Text style={styles.cardDescription}>Thekua, Chhath & eating well</Text>
+              <View style={styles.navLinks}>
+                {isDesktop && <>
+                  <Link href="/our-story" style={styles.navLink}>Our story</Link>
+                  <Link href="/ingredients" style={styles.navLink}>Ingredients</Link>
+                  <Link href="/products" style={styles.navLink}>Products</Link>
+                </>}
+                <WhatsAppButton label="Order on WhatsApp" onPress={handleWhatsAppPress} />
               </View>
             </View>
           </View>
         </View>
 
-        {/* CTA Section */}
-        <View style={styles.ctaSection}>
-          <Heading level={2} style={[type.h2, styles.ctaTitle]}>{homeContent.cta.title}</Heading>
-          <Text style={[type.lead, styles.ctaDescription]}>{homeContent.cta.description}</Text>
-          <Pressable
-            style={({ pressed }) => [styles.ctaButton, pressed && styles.ctaButtonPressed]}
-            onPress={handleWhatsAppPress}
-            accessibilityRole="button"
-            accessibilityLabel={homeContent.cta.buttonText}
-          >
-            <Ionicons name="logo-whatsapp" size={24} color={colors.white} />
-            <Text style={styles.buttonText}>{homeContent.cta.buttonText}</Text>
-          </Pressable>
+        {/* Hero */}
+        <View style={styles.heroBand}>
+          <View style={styles.inner}>
+            <View style={[styles.heroRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
+              <View style={[styles.heroLeft, isDesktop && { flex: 1.1, paddingRight: spacing.xxl }]}>
+                <Eyebrow>बिहार · a classic, re-baked</Eyebrow>
+                <Text style={[type.hero, styles.heroTitle]}>
+                  The thekua you grew up on.{' '}
+                  <Text style={{ color: colors.jaggery }}>Baked, not fried.</Text>
+                </Text>
+                <Text style={[type.lead, styles.heroLede]}>{homeContent.hero.description}</Text>
+                <View style={styles.spec}>
+                  <Text style={styles.specText}>atta · ghee · jaggery</Text>
+                </View>
+                <View style={styles.heroCtas}>
+                  <WhatsAppButton label="Order on WhatsApp" onPress={handleWhatsAppPress} />
+                  <Link href="/our-story" style={styles.ghostBtn}>Read our story</Link>
+                </View>
+                <Text style={styles.trust}>
+                  <Text style={{ color: colors.ink, fontWeight: '600' }}>Pan-India delivery.</Text> No preservatives, ever.
+                </Text>
+              </View>
+              <View style={[styles.heroRight, isDesktop && { flex: 1 }]}>
+                <View style={styles.shot}>
+                  <Image
+                    source={{ uri: '/images/products/product-hero.jpg' }}
+                    style={styles.shotImg}
+                    resizeMode="cover"
+                    accessibilityLabel="A baked Snackua thekua"
+                  />
+                </View>
+                {web && <Text style={styles.stamp}>छठ</Text>}
+              </View>
+            </View>
+          </View>
         </View>
+
+        {/* Honest label */}
+        <View style={styles.khoaBand}>
+          <View style={styles.inner}>
+            <Eyebrow>Nothing to hide</Eyebrow>
+            <Text style={[type.h2, styles.bandTitle]}>
+              Six ingredients.{'\n'}
+              <Text style={{ color: colors.jaggery }}>Nothing you can't pronounce.</Text>
+            </Text>
+            <View style={styles.pills}>
+              {INGREDIENTS.map((name) => (
+                <View key={name} style={[styles.pill, styles.pillFill]}>
+                  <Text style={styles.pillFillText}>{name}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={styles.pills}>
+              {FREE_FROM.map((claim) => (
+                <View key={claim} style={styles.pill}>
+                  <Text style={styles.pillText}>{claim}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+
+        {/* Baked, not fried + the numbers */}
+        <View style={styles.paperBand}>
+          <View style={styles.inner}>
+            <View style={[styles.splitRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
+              <View style={[styles.splitLeft, isDesktop && { flex: 1, paddingRight: spacing.xxl }]}>
+                <Eyebrow>The whole point</Eyebrow>
+                <Text style={[type.h2, styles.bandTitle]}>
+                  <Text style={styles.struck}>Deep-fried.</Text>{'\n'}We <Text style={{ color: colors.jaggery }}>bake</Text> it instead.
+                </Text>
+                <Text style={[type.body, styles.bodyDim]}>
+                  Thekua is traditionally deep-fried. We bake ours — the same nutty, jaggery-rich
+                  crunch, with a fraction of the oil. The taste of home, without the heaviness.
+                </Text>
+              </View>
+              <View style={[styles.statGrid, isDesktop && { flex: 1 }]}>
+                {homeContent.nutrition.highlights.map((h) => (
+                  <View key={h.title} style={styles.statTile}>
+                    <Text style={styles.statValue}>{h.value.split(' ')[0]}</Text>
+                    <Text style={styles.statLabel}>{h.title}</Text>
+                    <Text style={styles.statSub}>{h.value.replace(h.value.split(' ')[0], '').trim()}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* How we make it */}
+        <View style={styles.khoaBand}>
+          <View style={styles.inner}>
+            <Eyebrow>How we make it</Eyebrow>
+            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.xl }]}>From atta to doorstep.</Text>
+            <View style={styles.stepsGrid}>
+              {homeContent.process.map((step) => (
+                <View key={step.step} style={[styles.step, isDesktop && { width: '18%' }]}>
+                  <Text style={styles.stepNum}>{String(step.step).padStart(2, '0')}</Text>
+                  <Text style={styles.stepTitle}>{step.title}</Text>
+                  <Text style={styles.stepDesc}>{step.description}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+
+        {/* Heritage dark band */}
+        <View style={styles.heritageBand}>
+          {web && <Text style={styles.heritageMark}>छठ</Text>}
+          <View style={styles.inner}>
+            <View style={isDesktop ? { maxWidth: '62%' } : undefined}>
+              <Eyebrow onDark>Born in Bihar</Eyebrow>
+              <Text style={[type.h2, styles.heritageTitle]}>The prasad at the heart of Chhath.</Text>
+              <Text style={styles.heritageBody}>
+                For generations, thekua has been pressed by hand and raised to the rising sun on the
+                banks of the Ganga — the one sweet a Bihari family sends when it can't send itself. We
+                make it the old way, and bake it for today.
+              </Text>
+              <View
+                {...(web ? ({ href: '/blog/why-thekua-chhath-puja' } as any) : {})}
+                accessibilityRole="link"
+              >
+                <Text style={styles.heritageLink}>Read the story of thekua  →</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Explore */}
+        <View style={styles.paperBand}>
+          <View style={styles.inner}>
+            <View style={styles.exploreHead}>
+              <View>
+                <Eyebrow>Explore</Eyebrow>
+                <Text style={[type.h2, styles.bandTitle]}>More of the story</Text>
+              </View>
+            </View>
+            <View style={styles.exploreGrid}>
+              {navCards.map((c) => (
+                <Link key={c.href} href={c.href as any} style={[styles.exploreCard, { width: isDesktop ? '23%' : '48%' }]}>
+                  <View style={styles.exploreCardInner}>
+                    <Ionicons name={c.icon as any} size={26} color={colors.jaggery} />
+                    <Text style={styles.exploreTitle}>{c.title}</Text>
+                    <Text style={styles.exploreDesc}>{c.desc}</Text>
+                  </View>
+                </Link>
+              ))}
+              <View
+                {...(web ? ({ href: '/blog' } as any) : {})}
+                accessibilityRole="link"
+                style={[styles.exploreCard, styles.exploreCardDark, { width: isDesktop ? '23%' : '48%' }]}
+              >
+                <View style={[styles.exploreCardInner, styles.exploreCardInnerDark]}>
+                  <Ionicons name="newspaper-outline" size={26} color={colors.marigold} />
+                  <Text style={[styles.exploreTitle, { color: colors.paper }]}>Journal</Text>
+                  <Text style={[styles.exploreDesc, { color: 'rgba(251,246,236,0.65)' }]}>Thekua, Chhath & eating well</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Final CTA */}
+        <View style={styles.finalBand}>
+          <View style={styles.inner}>
+            <View style={styles.finalInner}>
+              <Text style={[type.h1, styles.finalTitle]}>{homeContent.cta.title}</Text>
+              <Text style={styles.finalDesc}>{homeContent.cta.description}</Text>
+              <WhatsAppButton label={homeContent.cta.buttonText} onPress={handleWhatsAppPress} variant="paper" />
+            </View>
+          </View>
+        </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <View style={styles.inner}>
+            <View style={[styles.footerTop, { flexDirection: isDesktop ? 'row' : 'column' }]}>
+              <View style={[styles.footerBrandCol, isDesktop && { flex: 1.5 }]}>
+                <View style={styles.brand}>
+                  <Text style={[styles.brandMark, { color: colors.paper }]}>Snackua</Text>
+                  {web && <Text style={[styles.brandDev, { color: colors.marigold }]}>थेकुआ</Text>}
+                </View>
+                <Text style={styles.footerBlurb}>
+                  Baked thekua, made fresh in Bengaluru and delivered across India. The taste of Bihar,
+                  lighter.
+                </Text>
+              </View>
+              <View style={[styles.footerCol, isDesktop && { flex: 1 }]}>
+                <Text style={styles.footerH}>Learn</Text>
+                <Link href="/our-story" style={styles.footerLink}>Our story</Link>
+                <Link href="/how-we-make" style={styles.footerLink}>How we make it</Link>
+                <Link href="/why-jaggery" style={styles.footerLink}>Why palm jaggery</Link>
+              </View>
+              <View style={[styles.footerCol, isDesktop && { flex: 1 }]}>
+                <Text style={styles.footerH}>Product</Text>
+                <Link href="/products" style={styles.footerLink}>The thekua</Link>
+                <Link href="/ingredients" style={styles.footerLink}>Ingredients</Link>
+                <Link href="/nutrition" style={styles.footerLink}>Nutrition</Link>
+              </View>
+              <View style={[styles.footerCol, isDesktop && { flex: 1 }]}>
+                <Text style={styles.footerH}>Contact</Text>
+                <Link href="/contact" style={styles.footerLink}>Get in touch</Link>
+                <Link href="/faqs" style={styles.footerLink}>FAQs</Link>
+                <Link href="/policies" style={styles.footerLink}>Policies</Link>
+              </View>
+            </View>
+            <View style={styles.footerBase}>
+              <Text style={styles.footerBaseText}>© Snackua 2026 · FSSAI licensed</Text>
+              <Text style={styles.footerBaseText}>Baked · not fried</Text>
+            </View>
+          </View>
+        </View>
+
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const MAXW = 1180;
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
+  container: { flex: 1, backgroundColor: colors.paper },
+  scrollContent: { flexGrow: 1 },
+  inner: { width: '100%', maxWidth: MAXW, alignSelf: 'center', paddingHorizontal: spacing.lg },
+
+  // Shared
+  eyebrow: {
+    fontFamily: fonts.mono, color: colors.jaggery, fontSize: 12,
+    letterSpacing: 2, textTransform: 'uppercase', marginBottom: spacing.md,
   },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  section: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-  },
-  sectionTitle: {
-    textAlign: 'center',
-    marginBottom: spacing.xl,
-  },
-  featuresGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  processContainer: {
-    paddingHorizontal: spacing.md,
-  },
-  nutritionGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  navigationContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  navCard: {
-    marginBottom: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    // expo-router renders <Link> as an anchor and the child View as
-    // inline-flex, which would otherwise shrink-wrap to its text.
-    width: '100%',
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    alignItems: 'center',
-    ...shadows.md,
-    minHeight: 140,
-    justifyContent: 'center',
-  },
-  cardTitle: {
-    ...typography.h4,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  cardDescription: {
-    ...typography.bodySmall,
-    textAlign: 'center',
-  },
-  ctaSection: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xxl,
-    backgroundColor: colors.surface,
-    marginTop: spacing.xl,
-  },
-  ctaTitle: {
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  ctaDescription: {
-    textAlign: 'center',
-    marginBottom: spacing.xl,
-    maxWidth: 500,
-  },
-  ctaButton: {
-    backgroundColor: colors.whatsapp,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    minHeight: minTouchTarget,
-    borderRadius: borderRadius.full,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.lg,
-  },
-  ctaButtonPressed: {
-    opacity: 0.85,
-  },
-  buttonText: {
-    ...typography.button,
-    color: colors.white,
-    marginLeft: spacing.sm,
-  },
+  bandTitle: { marginBottom: spacing.lg },
+  bodyDim: { color: colors.text.secondary, maxWidth: 460, marginTop: spacing.sm },
+
+  // Utility bar
+  util: { backgroundColor: colors.ink },
+  utilRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.xl, height: 40 },
+  utilText: { fontFamily: fonts.mono, color: 'rgba(251,246,236,0.85)', fontSize: 11.5, letterSpacing: 1.5, textTransform: 'uppercase' },
+
+  // Nav
+  nav: { backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.line },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 72 },
+  brand: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  brandMark: { fontFamily: fonts.heading, fontWeight: '600', fontSize: 25, color: colors.ink, letterSpacing: -0.5 },
+  brandDev: { fontFamily: fonts.dev, fontSize: 16, color: colors.jaggery },
+  navLinks: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  navLink: { fontFamily: fonts.body, fontWeight: '500', fontSize: 15, color: colors.ink },
+
+  // WhatsApp button
+  waBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: borderRadius.pill, minHeight: minTouchTarget },
+  waDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#49c35a' },
+  waText: { fontFamily: fonts.body, fontWeight: '600', fontSize: 15 },
+
+  // Hero
+  heroBand: { backgroundColor: colors.paper, paddingVertical: spacing.huge },
+  heroRow: { alignItems: 'center', gap: spacing.xl },
+  heroLeft: { width: '100%' },
+  heroTitle: { marginBottom: spacing.lg },
+  heroLede: { maxWidth: 440, marginBottom: spacing.lg },
+  spec: { alignSelf: 'flex-start', backgroundColor: colors.khoa, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.sm, paddingHorizontal: 14, paddingVertical: 9, marginBottom: spacing.lg },
+  specText: { fontFamily: fonts.mono, fontSize: 13, color: colors.ink, letterSpacing: 1 },
+  heroCtas: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md, flexWrap: 'wrap' },
+  ghostBtn: { borderWidth: 1.5, borderColor: colors.ink, color: colors.ink, paddingHorizontal: 22, paddingVertical: 13, borderRadius: borderRadius.pill, fontFamily: fonts.body, fontWeight: '600', fontSize: 15, textAlign: 'center' },
+  trust: { fontFamily: fonts.body, color: colors.text.secondary, fontSize: 14 },
+  heroRight: { width: '100%', alignItems: 'center', position: 'relative' },
+  shot: { width: '100%', aspectRatio: 1, borderRadius: 28, backgroundColor: colors.khoa, overflow: 'hidden' },
+  shotImg: { width: '100%', height: '100%' },
+  stamp: { position: 'absolute', right: -6, bottom: -14, width: 96, height: 96, borderRadius: 48, backgroundColor: colors.marigold, color: colors.ink, fontFamily: fonts.dev, fontSize: 34, textAlign: 'center', lineHeight: 96, ...shadows.md },
+
+  // Honest label
+  khoaBand: { backgroundColor: colors.khoa, paddingVertical: spacing.huge },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: spacing.md },
+  pill: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: borderRadius.pill, paddingHorizontal: 16, paddingVertical: 10 },
+  pillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.ink, letterSpacing: 1, textTransform: 'uppercase' },
+  pillFill: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pillFillText: { fontFamily: fonts.mono, fontSize: 12, color: colors.paper, letterSpacing: 1, textTransform: 'uppercase' },
+
+  // Baked not fried + stats
+  paperBand: { backgroundColor: colors.paper, paddingVertical: spacing.huge },
+  splitRow: { gap: spacing.xl, alignItems: 'flex-start' },
+  splitLeft: { width: '100%' },
+  struck: { color: colors.text.secondary, textDecorationLine: 'line-through', textDecorationColor: colors.sindoor },
+  statGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  statTile: { flexGrow: 1, flexBasis: '45%', backgroundColor: colors.khoa, borderRadius: borderRadius.lg, padding: 22 },
+  statValue: { fontFamily: fonts.heading, fontWeight: '600', fontSize: 32, color: colors.jaggery, lineHeight: 36 },
+  statLabel: { fontFamily: fonts.body, fontWeight: '600', fontSize: 15, color: colors.ink, marginTop: 8 },
+  statSub: { fontFamily: fonts.mono, fontSize: 11, color: colors.text.secondary, letterSpacing: 0.5, textTransform: 'uppercase', marginTop: 4 },
+
+  // Steps
+  stepsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, justifyContent: 'space-between' },
+  step: { width: '100%' },
+  stepNum: { fontFamily: fonts.mono, fontSize: 13, color: colors.jaggery, letterSpacing: 2, marginBottom: 10 },
+  stepTitle: { fontFamily: fonts.heading, fontWeight: '500', fontSize: 18, color: colors.ink, marginBottom: 6 },
+  stepDesc: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text.secondary, lineHeight: 20 },
+
+  // Heritage
+  heritageBand: { backgroundColor: colors.espresso, paddingVertical: spacing.giant, overflow: 'hidden', position: 'relative' },
+  heritageMark: { position: 'absolute', right: -20, top: -70, fontFamily: fonts.dev, fontSize: 320, lineHeight: 320, color: 'rgba(232,121,27,0.11)' },
+  heritageTitle: { color: colors.paper, maxWidth: 420, marginBottom: spacing.md },
+  heritageBody: { fontFamily: fonts.body, color: 'rgba(251,246,236,0.72)', fontSize: 18, lineHeight: 28, maxWidth: 560, marginBottom: spacing.lg },
+  heritageLink: { fontFamily: fonts.body, fontWeight: '600', color: colors.marigold, fontSize: 16 },
+
+  // Explore
+  exploreHead: { marginBottom: spacing.xl },
+  exploreGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: '2%', rowGap: spacing.md as any },
+  exploreCard: { marginBottom: spacing.md },
+  exploreCardInner: { width: '100%', borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.lg, padding: spacing.lg, minHeight: 150, justifyContent: 'flex-end', gap: 10, backgroundColor: colors.paper },
+  exploreCardDark: {},
+  exploreCardInnerDark: { backgroundColor: colors.espresso, borderColor: colors.espresso },
+  exploreTitle: { fontFamily: fonts.heading, fontWeight: '500', fontSize: 19, color: colors.ink },
+  exploreDesc: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text.secondary },
+
+  // Final CTA
+  finalBand: { backgroundColor: colors.jaggery, paddingVertical: spacing.giant },
+  finalInner: { alignItems: 'center' },
+  finalTitle: { color: colors.paper, textAlign: 'center', marginBottom: spacing.md },
+  finalDesc: { fontFamily: fonts.body, color: 'rgba(251,246,236,0.9)', fontSize: 18, textAlign: 'center', marginBottom: spacing.xl, maxWidth: 440 },
+
+  // Footer
+  footer: { backgroundColor: colors.ink, paddingTop: spacing.huge, paddingBottom: spacing.xl },
+  footerTop: { gap: spacing.xl },
+  footerBrandCol: { marginBottom: spacing.md },
+  footerBlurb: { fontFamily: fonts.body, color: 'rgba(251,246,236,0.6)', fontSize: 14, marginTop: 14, maxWidth: 320, lineHeight: 21 },
+  footerCol: { marginBottom: spacing.md, gap: 10 },
+  footerH: { fontFamily: fonts.mono, fontSize: 11, color: colors.marigold, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 },
+  footerLink: { fontFamily: fonts.body, fontSize: 15, color: 'rgba(251,246,236,0.82)' },
+  footerBase: { borderTopWidth: 1, borderTopColor: 'rgba(251,246,236,0.14)', marginTop: spacing.xl, paddingTop: spacing.lg, flexDirection: 'row', justifyContent: 'space-between' },
+  footerBaseText: { fontFamily: fonts.mono, fontSize: 12, color: 'rgba(251,246,236,0.5)', letterSpacing: 1 },
 });

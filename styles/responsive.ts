@@ -54,18 +54,18 @@ export function useGridItemWidth(columns?: {
 // Headings authored at desktop sizes are scaled down on smaller screens so a
 // 48px hero title does not eat an entire phone viewport.
 const PHONE_SCALE: Record<string, { fontSize: number; lineHeight: number }> = {
-  hero: { fontSize: 32, lineHeight: 40 },
-  h1: { fontSize: 28, lineHeight: 36 },
-  h2: { fontSize: 22, lineHeight: 30 },
-  h3: { fontSize: 20, lineHeight: 28 },
+  hero: { fontSize: 38, lineHeight: 42 },
+  h1: { fontSize: 32, lineHeight: 38 },
+  h2: { fontSize: 26, lineHeight: 32 },
+  h3: { fontSize: 21, lineHeight: 28 },
   h4: { fontSize: 18, lineHeight: 26 },
-  lead: { fontSize: 16, lineHeight: 24 },
+  lead: { fontSize: 17, lineHeight: 26 },
 };
 
 const TABLET_SCALE: Record<string, { fontSize: number; lineHeight: number }> = {
-  hero: { fontSize: 40, lineHeight: 48 },
-  h1: { fontSize: 32, lineHeight: 40 },
-  h2: { fontSize: 26, lineHeight: 34 },
+  hero: { fontSize: 50, lineHeight: 54 },
+  h1: { fontSize: 38, lineHeight: 44 },
+  h2: { fontSize: 30, lineHeight: 36 },
 };
 
 /**
