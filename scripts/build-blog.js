@@ -154,48 +154,53 @@ function verification() {
 }
 
 const STYLES = `
-  :root{--brown:#8B4513;--jaggery:#DAA520;--text:#2C1810;--muted:#6b5a4d;--cream:#F5F1E8;--surface:#fff;--green:#15803D;--line:#e7ddcf}
+  :root{--ink:#241A12;--paper:#FBF6EC;--jaggery:#C06A1A;--marigold:#E8791B;--espresso:#2A1A10;--khoa:#F3E9D7;--muted:#6B5D4F;--line:#E6DCC9;--surface:#FFFFFF;--head:'Clash Display','Playfair Display',Georgia,serif;--body:'General Sans','Poppins',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--dev:'Tiro Devanagari Hindi','Noto Serif Devanagari',serif}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--cream);color:var(--text);font-family:'Poppins',system-ui,sans-serif;line-height:1.7;font-size:17px}
-  a{color:var(--brown);text-decoration:none}a:hover{text-decoration:underline}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}
+  a{color:var(--jaggery);text-decoration:none}a:hover{text-decoration:underline}
   .wrap{max-width:720px;margin:0 auto;padding:0 20px}
-  header.site{border-bottom:1px solid var(--line);background:rgba(245,241,232,.9);backdrop-filter:blur(6px);position:sticky;top:0;z-index:10}
-  header.site .wrap{max-width:1040px;display:flex;align-items:center;justify-content:space-between;height:64px}
-  header.site img{height:34px;width:auto;display:block}
-  nav.site a{color:var(--text);font-weight:500;font-size:15px;margin-left:22px}
-  nav.site a.order{color:#fff;background:var(--green);padding:8px 16px;border-radius:999px}
+  header.site{border-bottom:1px solid var(--line);background:rgba(251,246,236,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+  header.site .wrap{max-width:1180px;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:baseline;gap:8px}
+  .brand .mark{font-family:var(--head);font-weight:600;font-size:23px;color:var(--ink);letter-spacing:-.5px}
+  .brand .dev{font-family:var(--dev);font-size:15px;color:var(--jaggery)}
+  nav.site{display:flex;align-items:center}
+  nav.site a{color:var(--ink);font-weight:500;font-size:15px;margin-left:22px}
+  nav.site a.order{color:var(--paper);background:var(--ink);padding:9px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px}
+  nav.site a.order::before{content:"";width:8px;height:8px;border-radius:50%;background:#49c35a}
   nav.site a.order:hover{text-decoration:none;opacity:.92}
   main{padding:40px 0 10px}
-  .crumbs{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .crumbs{font-family:var(--mono);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
   .crumbs a{color:var(--muted)}
-  h1{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:40px;line-height:1.15;margin:.1em 0 .35em}
-  h2{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:28px;line-height:1.25;margin:1.7em 0 .5em}
-  h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:21px;margin:1.5em 0 .4em}
-  .meta{color:var(--muted);font-size:14px;margin-bottom:28px}
-  article img{max-width:100%;height:auto;border-radius:14px;margin:26px 0;display:block}
-  article .lede{font-size:20px;color:#4a3b30}
-  blockquote{margin:26px 0;padding:14px 22px;border-left:4px solid var(--jaggery);background:#fffaf0;border-radius:0 10px 10px 0;font-style:italic;color:#4a3b30}
+  h1{font-family:var(--head);font-weight:600;font-size:46px;line-height:1.06;letter-spacing:-1px;margin:.1em 0 .3em}
+  h2{font-family:var(--head);font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.4px;margin:1.7em 0 .5em}
+  h3{font-family:var(--head);font-weight:500;font-size:22px;margin:1.5em 0 .4em}
+  .meta{font-family:var(--mono);color:var(--muted);font-size:13px;letter-spacing:.5px;margin-bottom:28px}
+  article img{max-width:100%;height:auto;border-radius:16px;margin:26px 0;display:block}
+  article .lede{font-size:20px;color:var(--muted)}
+  blockquote{margin:26px 0;padding:16px 24px;border-left:4px solid var(--jaggery);background:var(--khoa);border-radius:0 12px 12px 0;font-style:italic;color:#4a3b30}
   ul,ol{padding-left:22px}li{margin:.3em 0}
   hr{border:none;border-top:1px solid var(--line);margin:34px 0}
-  .cta{margin:38px 0;padding:26px;background:linear-gradient(135deg,#fff,#fdf6e9);border:1px solid var(--line);border-radius:18px;text-align:center}
-  .cta h3{margin:.1em 0 .3em}
-  .cta p{color:var(--muted);margin:.2em 0 18px}
-  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#fff;font-weight:600;padding:13px 26px;border-radius:999px;font-size:16px}
+  .cta{margin:40px 0;padding:30px;background:var(--espresso);border-radius:20px;text-align:center}
+  .cta h3{margin:.1em 0 .3em;color:var(--paper)}
+  .cta p{color:rgba(251,246,236,.72);margin:.2em 0 18px}
+  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--marigold);color:var(--ink);font-weight:600;padding:13px 26px;border-radius:999px;font-size:16px}
   .btn:hover{text-decoration:none;opacity:.93}
-  .related{margin:30px 0}.related a{display:block;padding:12px 0;border-top:1px solid var(--line);font-weight:500}
-  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;color:var(--muted);font-size:14px}
-  footer.site .wrap{max-width:1040px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+  .related{margin:34px 0}.related h3{margin-bottom:.2em}.related a{display:block;padding:14px 0;border-top:1px solid var(--line);font-weight:500;color:var(--ink)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;color:var(--muted);font-size:14px;background:var(--paper)}
+  footer.site .wrap{max-width:1180px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
   footer.site a{color:var(--muted)}
-  .posts{max-width:760px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:18px 0}
-  .card h2{margin:.1em 0 .3em;font-size:24px}.card .meta{margin:0 0 8px}.card p{margin:.2em 0 0;color:#4a3b30}
-  @media(max-width:600px){h1{font-size:32px}h2{font-size:24px}body{font-size:16px}nav.site a:not(.order){display:none}}
+  .posts{max-width:820px}.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin:18px 0;transition:border-color .15s}
+  .card:hover{border-color:var(--jaggery)}
+  .card h2{margin:.1em 0 .3em;font-size:25px}.card .meta{margin:0 0 8px}.card p{margin:.2em 0 0;color:var(--muted)}
+  @media(max-width:600px){h1{font-size:34px}h2{font-size:25px}body{font-size:16px}nav.site a:not(.order){display:none}}
 `;
 
 function header() {
   return (
     `<header class="site"><div class="wrap">` +
-    `<a href="/" aria-label="Snackua home"><img src="/images/logo.png" alt="Snackua" /></a>` +
+    `<a class="brand" href="/" aria-label="Snackua home"><span class="mark">Snackua</span><span class="dev">थेकुआ</span></a>` +
     `<nav class="site">` +
     `<a href="/our-story">Our Story</a>` +
     `<a href="/blog">Blog</a>` +
@@ -290,7 +295,9 @@ function renderArticle(post, related) {
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   <style>${STYLES}</style>
   ${gaTag()}
   ${articleJsonLd(post)}
@@ -347,7 +354,9 @@ function renderIndex(posts) {
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   <style>${STYLES}</style>
   ${gaTag()}
 </head>

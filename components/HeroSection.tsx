@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing } from '../styles/theme';
+import { colors, spacing, borderRadius } from '../styles/theme';
 import { useTypography } from '../styles/responsive';
 import Heading from './Heading';
 
@@ -11,11 +11,11 @@ interface HeroSectionProps {
   children?: React.ReactNode;
 }
 
-export default function HeroSection({ 
-  title, 
-  subtitle, 
-  description, 
-  children 
+export default function HeroSection({
+  title,
+  subtitle,
+  description,
+  children,
 }: HeroSectionProps) {
   const type = useTypography();
 
@@ -23,7 +23,8 @@ export default function HeroSection({
     <View style={styles.container}>
       <View style={styles.content}>
         <Heading level={1} style={[type.h1, styles.title]}>{title}</Heading>
-        {subtitle && <Text style={[type.h3, styles.subtitle]}>{subtitle}</Text>}
+        <View style={styles.rule} />
+        {subtitle && <Text style={[type.lead, styles.subtitle]}>{subtitle}</Text>}
         {description && <Text style={[type.body, styles.description]}>{description}</Text>}
         {children}
       </View>
@@ -33,27 +34,37 @@ export default function HeroSection({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.background,
-    paddingVertical: spacing.xxl,
+    backgroundColor: colors.paper,
+    paddingTop: spacing.huge,
+    paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
-    alignItems: 'center',
   },
   content: {
-    alignItems: 'center',
-    maxWidth: 600,
     width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+    alignItems: 'flex-start',
   },
   title: {
-    textAlign: 'center',
+    textAlign: 'left',
+    color: colors.ink,
     marginBottom: spacing.md,
   },
-  subtitle: {
-    textAlign: 'center',
-    color: colors.text.secondary,
+  rule: {
+    width: 56,
+    height: 4,
+    borderRadius: borderRadius.pill,
+    backgroundColor: colors.jaggery,
     marginBottom: spacing.lg,
   },
-  description: {
-    textAlign: 'center',
+  subtitle: {
+    textAlign: 'left',
     color: colors.text.secondary,
+    marginBottom: spacing.sm,
+  },
+  description: {
+    textAlign: 'left',
+    color: colors.text.secondary,
+    maxWidth: 620,
   },
 });

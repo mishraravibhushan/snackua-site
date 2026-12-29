@@ -1,31 +1,30 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, Linking, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { colors, fonts, spacing, minTouchTarget } from '../styles/theme';
+import { colors, fonts, spacing, borderRadius, minTouchTarget } from '../styles/theme';
+import homeContent from '../content/home.json';
+import { trackPixelEvent } from '../utils/metaPixel';
+
+const web = Platform.OS === 'web';
 
 interface AppBarProps {
-  title: string;
+  title?: string;
   showBackButton?: boolean;
   onBackPress?: () => void;
   rightComponent?: React.ReactNode;
 }
 
-export default function AppBar({ 
-  title, 
-  showBackButton = false, 
+export default function AppBar({
+  showBackButton = false,
   onBackPress,
-  rightComponent 
+  rightComponent,
 }: AppBarProps) {
-  // Every screen in this app is reached from the home screen - index.tsx holds
-  // the only navigation links - so "back" always means "home" here.
-  //
-  // We navigate home explicitly rather than calling router.back(). back() was
-  // verified to be a no-op in this web build even with browser history present,
-  // and it is a no-op by definition when the app boots straight onto a route,
-  // which is the normal case on GitHub Pages: deep links, refreshes and shared
-  // links all arrive through the 404.html SPA fallback with an empty stack.
+  // Every screen is reached from the home screen, so "back" always means "home".
+  // We navigate home explicitly rather than router.back(): back() is a no-op in
+  // this web build when the app boots straight onto a route (deep links, refreshes
+  // and shared links all arrive through the 404.html SPA fallback, empty stack).
   const handleBack = () => {
     if (onBackPress) {
       onBackPress();
@@ -34,28 +33,47 @@ export default function AppBar({
     router.replace('/');
   };
 
+  const handleOrder = () => {
+    trackPixelEvent('Contact', { source: 'appbar' });
+    Linking.openURL(homeContent.cta.whatsappLink);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.content}>
-        <View style={styles.leftSection}>
+        <View style={styles.left}>
           {showBackButton && (
-            <TouchableOpacity 
-              style={styles.backButton} 
+            <TouchableOpacity
+              style={styles.backButton}
               onPress={handleBack}
-              accessibilityLabel="Go back"
+              accessibilityLabel="Go back to home"
               accessibilityRole="button"
             >
-              <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
+              <Ionicons name="chevron-back" size={22} color={colors.ink} />
             </TouchableOpacity>
           )}
+          <Pressable
+            onPress={() => router.replace('/')}
+            accessibilityRole="link"
+            accessibilityLabel="Snackua home"
+            style={styles.brand}
+          >
+            <Text style={styles.brandMark}>Snackua</Text>
+            {web && <Text style={styles.brandDev}>थेकुआ</Text>}
+          </Pressable>
         </View>
-        
-        <View style={styles.centerSection}>
-          <Text style={styles.title}>{title}</Text>
-        </View>
-        
-        <View style={styles.rightSection}>
+
+        <View style={styles.right}>
           {rightComponent}
+          <Pressable
+            onPress={handleOrder}
+            accessibilityRole="button"
+            accessibilityLabel="Order on WhatsApp"
+            style={({ pressed }) => [styles.orderBtn, pressed && { opacity: 0.9 }]}
+          >
+            <View style={styles.dot} />
+            <Text style={styles.orderText}>{web ? 'Order on WhatsApp' : 'Order'}</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
@@ -64,40 +82,48 @@ export default function AppBar({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.paper,
     borderBottomWidth: 1,
-    borderBottomColor: colors.text.light,
+    borderBottomColor: colors.line,
   },
   content: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 56,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    minHeight: 64,
   },
-  leftSection: {
-    width: minTouchTarget,
-    alignItems: 'flex-start',
-  },
-  centerSection: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  rightSection: {
-    width: minTouchTarget,
-    alignItems: 'flex-end',
-  },
+  left: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  right: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   backButton: {
     width: minTouchTarget,
     height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: -10,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+  brand: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  brandMark: {
     fontFamily: fonts.heading,
-    color: colors.text.primary,
-    textAlign: 'center',
+    fontWeight: '600',
+    fontSize: 23,
+    color: colors.ink,
+    letterSpacing: -0.5,
   },
+  brandDev: { fontFamily: fonts.dev, fontSize: 15, color: colors.jaggery },
+  orderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.ink,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: borderRadius.pill,
+    minHeight: 40,
+  },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#49c35a' },
+  orderText: { fontFamily: fonts.body, fontWeight: '600', fontSize: 14, color: colors.paper },
 });

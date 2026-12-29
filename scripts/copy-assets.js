@@ -7,6 +7,7 @@ const seo = require('./seo.config');
 // sync with what the pages actually say.
 const productsContent = require('../content/products.json');
 const faqsContent = require('../content/faqs.json');
+const homeContent = require('../content/home.json');
 
 // Function to copy directory recursively
 function copyDir(src, dest) {
@@ -225,42 +226,52 @@ function verificationTag() {
 // as the real request and the two dedupe into a single fetch.
 function preloadTags(route) {
   if (route.path !== '/') return [];
-  const href = seo.DEFAULT_OG_IMAGE.replace(seo.SITE_URL, '');
-  return [`<link rel="preload" as="image" href="${href}" fetchpriority="high" />`];
+  // The hero's above-the-fold image is the product shot in the right column.
+  return [`<link rel="preload" as="image" href="/images/products/product-hero.jpg" fetchpriority="high" />`];
 }
 
-// Paint the homepage hero before the ~1.7 MB JS bundle boots. The visible hero
-// is just the banner image (the wordmark and product shot are baked into it;
-// the heading is screen-reader-only), so we reproduce its exact CSS background
-// in a static element. It is position:fixed to the top of the viewport so the
-// root's flex layout cannot stretch it, and it sits inside #root — React clears
-// #root on mount and replaces it with the live hero, which uses the same image
-// and the same CSS, so the handoff is seamless. The url() is root-relative, so
-// fingerprintImageUrls() stamps it with the same ?v= hash as the preload and as
-// the bundle's own reference, and all three dedupe into one fetch. The media
-// query matches breakpoints.desktop (1024). Homepage only.
+// Paint a correct, lightweight hero before the ~1.7 MB JS bundle boots. The new
+// hero is typographic, so instead of a background image we emit the real heading
+// and intro as semantic HTML: it paints instantly (text LCP), gives no-JS
+// crawlers a true <h1>, and is sourced from content/home.json so it cannot drift
+// from the live hero. It sits inside #root; React clears #root on mount and
+// replaces it with the live two-column hero (same words). Homepage only.
 function staticHeroCss(route) {
   if (route.path !== '/') return '';
-  const img = seo.DEFAULT_OG_IMAGE.replace(seo.SITE_URL, '');
   return `<style id="ssr-hero-css">
-      html, body { background: #F5F1E8; }
-      #ssr-hero {
-        position: fixed; top: 0; left: 0; width: 100%; z-index: 0;
-        aspect-ratio: 1920 / 1080;
-        background-image: url(${img}), linear-gradient(rgb(225, 192, 151) 0%, rgb(225, 192, 151) 30%, rgb(212, 174, 123) 70%, rgb(212, 174, 123) 100%);
-        background-size: 100% auto, 100% 100%;
-        background-position: center top, center;
-        background-repeat: no-repeat, no-repeat;
-      }
-      @media (min-width: 1024px) {
-        #ssr-hero { aspect-ratio: auto; min-height: 560px; background-position: center center, center; }
-      }
+      #ssr-hero { max-width: 1180px; margin: 0 auto; padding: 72px 24px 48px; box-sizing: border-box; }
+      #ssr-hero .ssr-eyebrow { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #C06A1A; margin: 0 0 18px; }
+      #ssr-hero h1 { font-family: 'Clash Display','Playfair Display',Georgia,serif; font-weight: 600; font-size: 60px; line-height: 1.04; letter-spacing: -1px; color: #241A12; margin: 0 0 20px; max-width: 13ch; }
+      #ssr-hero p { font-family: 'General Sans','Poppins',system-ui,sans-serif; font-size: 19px; line-height: 1.5; color: #6B5D4F; max-width: 440px; margin: 0; }
+      @media (max-width: 767px) { #ssr-hero { padding: 40px 20px 28px; } #ssr-hero h1 { font-size: 38px; } }
     </style>`;
 }
 
 function staticHeroBody(route) {
   if (route.path !== '/') return '';
-  return `<div id="ssr-hero" aria-hidden="true"></div>`;
+  return `<div id="ssr-hero">
+      <p class="ssr-eyebrow">बिहार · a classic, re-baked</p>
+      <h1>${esc(homeContent.hero.subtitle)}</h1>
+      <p>${esc(homeContent.hero.description)}</p>
+    </div>`;
+}
+
+// Base page background, every route — avoids a white flash before React paints.
+function baseStyleTag() {
+  return `<style id="ssr-base">html,body{background:#FBF6EC;margin:0;}</style>`;
+}
+
+// Brand webfonts, loaded from the static <head> so they fetch during HTML parse
+// (in parallel with the JS bundle) rather than after React boots. The Fontshare
+// link carries data-snackua-fonts so the runtime injector in app/_layout.web.tsx
+// sees it and does not add a duplicate set.
+function fontTags() {
+  return [
+    `<link rel="preconnect" href="https://api.fontshare.com" crossorigin />`,
+    `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />`,
+    `<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" data-snackua-fonts />`,
+    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" />`,
+  ];
 }
 
 function metaTagsFor(route) {
@@ -303,6 +314,8 @@ function renderPage(shell, route) {
 
   const block = [
     SEO_MARKER,
+    ...fontTags(),
+    baseStyleTag(),
     ...preloadTags(route),
     staticHeroCss(route),
     verificationTag(),
