@@ -106,7 +106,7 @@ export default function HomeScreen() {
                 </Text>
                 <Text style={[type.lead, styles.heroLede]}>{homeContent.hero.description}</Text>
                 <View style={styles.spec}>
-                  <Text style={styles.specText}>atta · ghee · jaggery</Text>
+                  <Text style={styles.specText}>atta · ghee · palm jaggery</Text>
                 </View>
                 <View style={styles.heroCtas}>
                   <WhatsAppButton label="Order on WhatsApp" onPress={handleWhatsAppPress} />
@@ -328,7 +328,7 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.footerBase}>
-              <Text style={styles.footerBaseText}>© Snackua 2025 · FSSAI licensed</Text>
+              <Text style={styles.footerBaseText}>© Snackua 2027 · FSSAI licensed</Text>
               <Text style={styles.footerBaseText}>Baked · not fried</Text>
             </View>
           </View>

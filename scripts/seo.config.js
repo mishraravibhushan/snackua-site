@@ -113,7 +113,7 @@ const ROUTES = [
     title: 'Why Palm Jaggery? | Snackua',
     description:
       'Why Snackua is sweetened with palm jaggery instead of refined sugar, and how it ties back to the traditional thekua.',
-    breadcrumb: 'Why Jaggery',
+    breadcrumb: 'Why Palm Jaggery',
     priority: '0.6',
     schema: ['breadcrumb'],
   },
