@@ -59,7 +59,6 @@ export default function AppBar({
             style={styles.brand}
           >
             <Text style={styles.brandMark}>Snackua</Text>
-            {web && <Text style={styles.brandDev}>थेकुआ</Text>}
           </Pressable>
         </View>
 

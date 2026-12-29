@@ -240,8 +240,8 @@ function staticHeroCss(route) {
   if (route.path !== '/') return '';
   return `<style id="ssr-hero-css">
       #ssr-hero { max-width: 1180px; margin: 0 auto; padding: 72px 24px 48px; box-sizing: border-box; }
-      #ssr-hero .ssr-eyebrow { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #C06A1A; margin: 0 0 18px; }
-      #ssr-hero h1 { font-family: 'Clash Display','Playfair Display',Georgia,serif; font-weight: 600; font-size: 60px; line-height: 1.04; letter-spacing: -1px; color: #241A12; margin: 0 0 20px; max-width: 13ch; }
+      #ssr-hero .ssr-eyebrow { font-family: 'General Sans', system-ui, sans-serif; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: #9A6B3C; margin: 0 0 18px; }
+      #ssr-hero h1 { font-family: 'Fraunces','Playfair Display',Georgia,serif; font-weight: 600; font-size: 60px; line-height: 1.04; letter-spacing: -0.5px; color: #241A12; margin: 0 0 20px; max-width: 13ch; }
       #ssr-hero p { font-family: 'General Sans','Poppins',system-ui,sans-serif; font-size: 19px; line-height: 1.5; color: #6B5D4F; max-width: 440px; margin: 0; }
       @media (max-width: 767px) { #ssr-hero { padding: 40px 20px 28px; } #ssr-hero h1 { font-size: 38px; } }
     </style>`;
@@ -250,7 +250,7 @@ function staticHeroCss(route) {
 function staticHeroBody(route) {
   if (route.path !== '/') return '';
   return `<div id="ssr-hero">
-      <p class="ssr-eyebrow">बिहार · a classic, re-baked</p>
+      <p class="ssr-eyebrow">A Bihari classic, re-baked</p>
       <h1>${esc(homeContent.hero.subtitle)}</h1>
       <p>${esc(homeContent.hero.description)}</p>
     </div>`;
@@ -258,7 +258,7 @@ function staticHeroBody(route) {
 
 // Base page background, every route — avoids a white flash before React paints.
 function baseStyleTag() {
-  return `<style id="ssr-base">html,body{background:#FBF6EC;margin:0;}</style>`;
+  return `<style id="ssr-base">html,body{background:#FAF6EE;margin:0;}</style>`;
 }
 
 // Brand webfonts, loaded from the static <head> so they fetch during HTML parse
@@ -269,8 +269,8 @@ function fontTags() {
   return [
     `<link rel="preconnect" href="https://api.fontshare.com" crossorigin />`,
     `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />`,
-    `<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" data-snackua-fonts />`,
-    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" />`,
+    `<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" data-snackua-fonts />`,
+    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&display=swap" />`,
   ];
 }
 
