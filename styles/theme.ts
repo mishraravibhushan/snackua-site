@@ -9,56 +9,57 @@ const web = Platform.OS === 'web';
 // the legacy keys (primary, secondary, accent, …) are mapped onto them so the
 // rest of the site re-skins without edits.
 export const colors = {
-  primary: '#C06A1A',        // Jaggery caramel — the signature accent
-  secondary: '#E8791B',      // Marigold — festive pop (the Chhath sun)
-  accent: '#1F6F5C',         // River teal — the single cool note among the warms
-  background: '#FBF6EC',     // Ghee paper — the default ground
+  primary: '#9A6B3C',        // Bronze — the single restrained warm accent
+  secondary: '#C2A063',      // Antique gold — fine highlights, small accents
+  accent: '#5E4A2E',         // Deep bronze — quiet tertiary
+  background: '#FAF6EE',     // Warm ivory — the default ground
   surface: '#FFFFFF',        // Card surface
   white: '#FFFFFF',
   black: '#000000',
 
   // Named brand tones — prefer these in new components.
   ink: '#241A12',            // Warm near-black: headlines, body, dark buttons
-  paper: '#FBF6EC',          // Ghee paper ground
-  jaggery: '#C06A1A',        // Signature accent
-  marigold: '#E8791B',       // Festive pop
-  sindoor: '#C0392B',        // Deep festive red (seasonal only)
-  espresso: '#2A1A10',       // Dark immersive bands
-  khoa: '#F3E9D7',           // Alt panel / soft cards
-  line: '#E6DCC9',           // Hairline on paper
+  paper: '#FAF6EE',          // Warm ivory ground
+  jaggery: '#9A6B3C',        // Bronze — signature accent
+  marigold: '#C2A063',       // Antique gold — fine accents
+  sindoor: '#8C4A33',        // Muted terracotta (sparing)
+  espresso: '#211710',       // Dark immersive bands
+  khoa: '#F1E9D9',           // Alt panel / soft cards
+  line: '#E8DFCE',           // Hairline on paper
 
   text: {
     primary: '#241A12',      // Ink
-    secondary: '#6B5D4F',    // Warm dim — readable muted copy
-    light: '#8A7B6B',        // Lighter warm — captions
+    secondary: '#6E6153',    // Warm dim — readable muted copy
+    light: '#9A8B78',        // Lighter warm — captions
     white: '#FFFFFF',        // On dark/photo
   },
 
-  whatsapp: '#15803D',       // WhatsApp green — the little "live" dot, accents
-  success: '#1F6F5C',
-  warning: '#E8791B',
-  error: '#C0392B',
-  info: '#1F6F5C',
+  whatsapp: '#15803D',       // WhatsApp green — the little "live" dot
+  success: '#4A6B55',        // Muted green — confirmations
+  warning: '#C2A063',
+  error: '#8C4A33',
+  info: '#5E4A2E',
 
   // Kept for any remaining consumers; the redesign avoids gradients.
   gradient: {
-    primary: ['#C06A1A', '#E8791B'],
-    secondary: ['#FBF6EC', '#F3E9D7'],
+    primary: ['#9A6B3C', '#C2A063'],
+    secondary: ['#FAF6EE', '#F1E9D9'],
     hero: ['rgba(36, 26, 18, 0)', 'rgba(36, 26, 18, 0)'],
   },
 };
 
-// Display: Clash Display (Fontshare) — confident, modern, from an Indian
-// foundry. Body: General Sans (Fontshare). Mono: IBM Plex Mono — the
-// "honest label" voice for ingredients and specs. Dev: Tiro Devanagari Hindi —
-// real Devanagari word-marks (थेकुआ, छठ) as heritage accents. Playfair/Poppins
-// remain as graceful fallbacks until the webfonts load.
+// Display: Fraunces — a high-contrast, optically-sized serif with an
+// understated editorial-luxury character; the premium voice of the brand.
+// Body & labels: General Sans, a clean neutral grotesque. The `mono` key is
+// kept for compatibility but now points at the sans, so the tracked-uppercase
+// "label" voice reads refined rather than technical. Playfair/Poppins remain as
+// graceful fallbacks until the webfonts load.
 export const fonts = {
-  heading: web ? "'Clash Display', 'Playfair Display', Georgia, serif" : 'serif',
+  heading: web ? "'Fraunces', 'Playfair Display', Georgia, serif" : 'serif',
   body: web ? "'General Sans', 'Poppins', system-ui, sans-serif" : 'System',
   button: web ? "'General Sans', 'Poppins', system-ui, sans-serif" : 'System',
-  mono: web ? "'IBM Plex Mono', ui-monospace, 'Courier New', monospace" : 'monospace',
-  dev: web ? "'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif" : 'serif',
+  mono: web ? "'General Sans', 'Poppins', system-ui, sans-serif" : 'System',
+  dev: web ? "'Fraunces', Georgia, serif" : 'serif',
 };
 
 export const spacing = {
@@ -116,9 +117,9 @@ export const shadows = {
   },
 };
 
-// Display headings lean on Clash Display at a confident scale with tight
+// Display headings lean on Fraunces at a confident scale with restrained
 // tracking. Body stays General Sans at a comfortable reading size. The `mono`
-// and `eyebrow` styles are the "honest label" voice.
+// and `eyebrow` styles are the finely tracked uppercase "label" voice.
 export const typography = {
   hero: {
     fontSize: 60,
@@ -126,7 +127,7 @@ export const typography = {
     fontFamily: fonts.heading,
     color: colors.text.primary,
     lineHeight: 62,
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
   h1: {
     fontSize: 44,
@@ -134,7 +135,7 @@ export const typography = {
     fontFamily: fonts.heading,
     color: colors.text.primary,
     lineHeight: 48,
-    letterSpacing: -0.8,
+    letterSpacing: -0.4,
   },
   h2: {
     fontSize: 34,
@@ -142,7 +143,7 @@ export const typography = {
     fontFamily: fonts.heading,
     color: colors.text.primary,
     lineHeight: 40,
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
   h3: {
     fontSize: 24,
@@ -190,13 +191,13 @@ export const typography = {
     lineHeight: 29,
     fontWeight: '400' as const,
   },
-  // The "honest label" voice — uppercase, tracked, monospace. For eyebrows,
-  // ingredient specs and stamps.
+  // The "label" voice — uppercase, finely tracked sans. For eyebrows,
+  // ingredient specs and small captions.
   eyebrow: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: fonts.mono,
     color: colors.jaggery,
-    letterSpacing: 2,
+    letterSpacing: 2.5,
     textTransform: 'uppercase' as const,
   },
 };

@@ -81,7 +81,6 @@ export default function HomeScreen() {
             <View style={styles.navRow}>
               <View style={styles.brand}>
                 <Text style={styles.brandMark}>Snackua</Text>
-                {web && <Text style={styles.brandDev}>थेकुआ</Text>}
               </View>
               <View style={styles.navLinks}>
                 {isDesktop && <>
@@ -100,7 +99,7 @@ export default function HomeScreen() {
           <View style={styles.inner}>
             <View style={[styles.heroRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
               <View style={[styles.heroLeft, isDesktop && { flex: 1.1, paddingRight: spacing.xxl }]}>
-                <Eyebrow>बिहार · a classic, re-baked</Eyebrow>
+                <Eyebrow>A Bihari classic, re-baked</Eyebrow>
                 <Text style={[type.hero, styles.heroTitle]}>
                   The thekua you grew up on.{' '}
                   <Text style={{ color: colors.jaggery }}>Baked, not fried.</Text>
@@ -126,7 +125,6 @@ export default function HomeScreen() {
                     accessibilityLabel="A baked Snackua thekua"
                   />
                 </View>
-                {web && <Text style={styles.stamp}>छठ</Text>}
               </View>
             </View>
           </View>
@@ -203,7 +201,6 @@ export default function HomeScreen() {
 
         {/* Heritage dark band */}
         <View style={styles.heritageBand}>
-          {web && <Text style={styles.heritageMark}>छठ</Text>}
           <View style={styles.inner}>
             <View style={isDesktop ? { maxWidth: '62%' } : undefined}>
               <Eyebrow onDark>Born in Bihar</Eyebrow>
@@ -275,7 +272,6 @@ export default function HomeScreen() {
               <View style={[styles.footerBrandCol, isDesktop && { flex: 1.5 }]}>
                 <View style={styles.brand}>
                   <Text style={[styles.brandMark, { color: colors.paper }]}>Snackua</Text>
-                  {web && <Text style={[styles.brandDev, { color: colors.marigold }]}>थेकुआ</Text>}
                 </View>
                 <Text style={styles.footerBlurb}>
                   Baked thekua, made fresh in Bengaluru and delivered across India. The taste of Bihar,
@@ -407,7 +403,7 @@ const styles = StyleSheet.create({
   exploreDesc: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text.secondary },
 
   // Final CTA
-  finalBand: { backgroundColor: colors.jaggery, paddingVertical: spacing.giant },
+  finalBand: { backgroundColor: colors.espresso, paddingVertical: spacing.giant },
   finalInner: { alignItems: 'center' },
   finalTitle: { color: colors.paper, textAlign: 'center', marginBottom: spacing.md },
   finalDesc: { fontFamily: fonts.body, color: 'rgba(251,246,236,0.9)', fontSize: 18, textAlign: 'center', marginBottom: spacing.xl, maxWidth: 440 },

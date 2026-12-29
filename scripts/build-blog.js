@@ -154,7 +154,7 @@ function verification() {
 }
 
 const STYLES = `
-  :root{--ink:#241A12;--paper:#FBF6EC;--jaggery:#C06A1A;--marigold:#E8791B;--espresso:#2A1A10;--khoa:#F3E9D7;--muted:#6B5D4F;--line:#E6DCC9;--surface:#FFFFFF;--head:'Clash Display','Playfair Display',Georgia,serif;--body:'General Sans','Poppins',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--dev:'Tiro Devanagari Hindi','Noto Serif Devanagari',serif}
+  :root{--ink:#241A12;--paper:#FAF6EE;--jaggery:#9A6B3C;--marigold:#C2A063;--espresso:#211710;--khoa:#F1E9D9;--muted:#6E6153;--line:#E8DFCE;--surface:#FFFFFF;--head:'Fraunces','Playfair Display',Georgia,serif;--body:'General Sans','Poppins',system-ui,sans-serif;--mono:'General Sans','Poppins',system-ui,sans-serif;--dev:'Fraunces',Georgia,serif}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}
@@ -200,7 +200,7 @@ const STYLES = `
 function header() {
   return (
     `<header class="site"><div class="wrap">` +
-    `<a class="brand" href="/" aria-label="Snackua home"><span class="mark">Snackua</span><span class="dev">थेकुआ</span></a>` +
+    `<a class="brand" href="/" aria-label="Snackua home"><span class="mark">Snackua</span></a>` +
     `<nav class="site">` +
     `<a href="/our-story">Our Story</a>` +
     `<a href="/blog">Blog</a>` +
@@ -296,8 +296,8 @@ function renderArticle(post, related) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&display=swap" rel="stylesheet" />
   <style>${STYLES}</style>
   ${gaTag()}
   ${articleJsonLd(post)}
@@ -355,8 +355,8 @@ function renderIndex(posts) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&display=swap" rel="stylesheet" />
   <style>${STYLES}</style>
   ${gaTag()}
 </head>
