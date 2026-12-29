@@ -70,7 +70,7 @@ export default function HomeScreen() {
             <View style={styles.utilRow}>
               <Text style={styles.utilText}><Text style={{ color: colors.marigold }}>●</Text>  Baked, not fried</Text>
               <Text style={styles.utilText}>Pan-India delivery</Text>
-              {isDesktop && <Text style={styles.utilText}>Made fresh in Bengaluru</Text>}
+              {isDesktop && <Text style={styles.utilText}>Made in Bengaluru</Text>}
             </View>
           </View>
         </View>
@@ -167,7 +167,7 @@ export default function HomeScreen() {
                 </Text>
                 <Text style={[type.body, styles.bodyDim]}>
                   Thekua is traditionally deep-fried. We bake ours — the same nutty, jaggery-rich
-                  crunch, with a fraction of the oil. The taste of home, without the heaviness.
+                  crunch, with the goodness of pure desi ghee. The taste of home, without the heaviness.
                 </Text>
               </View>
               <View style={[styles.statGrid, isDesktop && { flex: 1 }]}>
@@ -187,7 +187,7 @@ export default function HomeScreen() {
         <View style={styles.khoaBand}>
           <View style={styles.inner}>
             <Eyebrow>How we make it</Eyebrow>
-            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.xl }]}>Made by hand, baked fresh.</Text>
+            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.xl }]}>Made by hand, baked with love.</Text>
             <View style={styles.stepsGrid}>
               {homeContent.process.map((step) => (
                 <View key={step.step} style={[styles.step, isDesktop && { width: '18%' }]}>
@@ -215,7 +215,7 @@ export default function HomeScreen() {
               <View style={[styles.splitLeft, isDesktop && { flex: 1 }]}>
                 <Eyebrow>Made here, sent everywhere</Eyebrow>
                 <Text style={[type.h2, styles.bandTitle]}>
-                  Baked fresh in Bengaluru.{'\n'}<Text style={{ color: colors.jaggery }}>Delivered across India.</Text>
+                  Baked in Bengaluru.{'\n'}<Text style={{ color: colors.jaggery }}>Delivered across India.</Text>
                 </Text>
                 <Text style={[type.body, styles.bodyDim]}>
                   Baked in Bengaluru, then sealed and shipped pan-India — so a taste of Bihar reaches you
@@ -225,6 +225,26 @@ export default function HomeScreen() {
                   <WhatsAppButton label="Order on WhatsApp" onPress={handleWhatsAppPress} />
                 </View>
               </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Made to carry — the 4 o'clock fix */}
+        <View style={styles.khoaBand}>
+          <View style={styles.inner}>
+            <Eyebrow>Made to carry</Eyebrow>
+            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.lg }]}>
+              The answer to 4 o'clock hunger.{'\n'}<Text style={{ color: colors.jaggery }}>The desi way.</Text>
+            </Text>
+            <Text style={[type.body, styles.bodyDim, isDesktop && { maxWidth: '70%' }]}>
+              We put it in a pouch on purpose. It slips into a tiffin, a handbag or a carry-on — small,
+              sealed and portioned — so a little piece of home is there when the afternoon slump hits,
+              instead of a packet of chips.
+            </Text>
+            <View style={[styles.pills, { marginTop: spacing.xl }]}>
+              <View style={[styles.pill, styles.pillFill]}><Text style={styles.pillFillText}>Fits any tiffin</Text></View>
+              <View style={[styles.pill, styles.pillFill]}><Text style={styles.pillFillText}>Travel-ready</Text></View>
+              <View style={[styles.pill, styles.pillFill]}><Text style={styles.pillFillText}>Portion-controlled</Text></View>
             </View>
           </View>
         </View>
@@ -304,7 +324,7 @@ export default function HomeScreen() {
                   <Text style={[styles.brandMark, { color: colors.paper }]}>Snackua</Text>
                 </View>
                 <Text style={styles.footerBlurb}>
-                  Baked thekua, made fresh in Bengaluru and delivered across India. The taste of Bihar,
+                  Baked thekua, made in Bengaluru and delivered across India. The taste of Bihar,
                   lighter.
                 </Text>
               </View>
