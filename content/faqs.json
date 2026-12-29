@@ -24,7 +24,7 @@
     },
     {
       "question": "What is your delivery policy?",
-      "answer": "We deliver across India. Delivery charges and timelines vary by location. We use eco-friendly packaging and ensure your cookies reach you fresh and intact."
+      "answer": "We deliver across India in 2-5 business days, with free delivery on orders above ₹480. We use eco-friendly packaging and make sure your cookies reach you fresh and intact."
     },
     {
       "question": "Can I customize the ingredients?",
@@ -36,11 +36,11 @@
     },
     {
       "question": "What payment methods do you accept?",
-      "answer": "We accept UPI, net banking, and digital wallets. Payment is collected at the time of delivery to ensure a smooth transaction process."
+      "answer": "We accept UPI, net banking, and digital wallets. Orders are prepaid — once you confirm your order on WhatsApp, we'll share payment details and dispatch as soon as your payment is received."
     },
     {
       "question": "Do you have a return policy?",
-      "answer": "We stand by the quality of our products. If you're not satisfied with your order, please contact us within 24 hours of delivery and we'll make it right."
+      "answer": "Because our cookies are a fresh food product, we can't accept returns once they've been delivered. But if your order arrives damaged, spoiled, or incorrect, message us on WhatsApp within 48 hours with a photo and we'll send a replacement or a full refund."
     }
   ]
 }

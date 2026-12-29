@@ -6,7 +6,7 @@
     "message": "Hi! I'd like to order Snackua cookies. Please share details about availability and pricing.",
     "buttonText": "Order on WhatsApp"
   },
-  "email": "hello@snackua.in",
+  "email": "info@snackua.com",
   "socialMedia": {
     "instagram": "@snackua.co",
     "facebook": "@snackua.co"
@@ -19,7 +19,7 @@
   "deliveryInfo": {
     "areas": "Pan India delivery available",
     "timeline": "2-5 business days",
-    "charges": "Free delivery on orders above ₹450"
+    "charges": "Free delivery on orders above ₹480"
   },
   "address": {
     "company": "Snackua Foods",

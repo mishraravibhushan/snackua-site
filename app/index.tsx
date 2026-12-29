@@ -15,7 +15,7 @@ const web = Platform.OS === 'web';
 // The six headline ingredients, shortened for the pills. The pack lists a few
 // baking basics too — the "full list is on every pack" note sits below them.
 const INGREDIENTS = ingredientsContent.ingredients.map((i) => i.name);
-const FREE_FROM = ['No maida', 'No refined oil', 'Eggless', 'No artificial preservatives'];
+const FREE_FROM = ['No maida', 'No refined oil', 'No refined sugar', 'Eggless', 'No artificial preservatives'];
 
 // A short mono eyebrow label.
 function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
@@ -187,7 +187,7 @@ export default function HomeScreen() {
         <View style={styles.khoaBand}>
           <View style={styles.inner}>
             <Eyebrow>How we make it</Eyebrow>
-            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.xl }]}>From atta to doorstep.</Text>
+            <Text style={[type.h2, styles.bandTitle, { marginBottom: spacing.xl }]}>Made by hand, baked fresh.</Text>
             <View style={styles.stepsGrid}>
               {homeContent.process.map((step) => (
                 <View key={step.step} style={[styles.step, isDesktop && { width: '18%' }]}>
@@ -328,7 +328,7 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.footerBase}>
-              <Text style={styles.footerBaseText}>© Snackua 2026 · FSSAI licensed</Text>
+              <Text style={styles.footerBaseText}>© Snackua 2025 · FSSAI licensed</Text>
               <Text style={styles.footerBaseText}>Baked · not fried</Text>
             </View>
           </View>
